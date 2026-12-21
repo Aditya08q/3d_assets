@@ -81,19 +81,19 @@ jobs:
 
   # --- SAST: ESLint security (no inline disables) ---
   eslint-security:
-    name: SAST (eslint-security, app/)
+    name: SAST (eslint-security, web/)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
-      run: { working-directory: app }
+      run: { working-directory: web }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
-          cache-dependency-path: app/package-lock.json
+          cache-dependency-path: web/package-lock.json
       - run: npm ci
       # eslint-plugin-security + eslint-plugin-no-unsanitized, run with
       # --no-inline-config so a source file cannot switch a rule off.
@@ -105,13 +105,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
-      run: { working-directory: app }
+      run: { working-directory: web }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version: "24"
       # Reads package-lock.json directly; fails on high+ (incl. dev deps).
       - run: npm audit --audit-level=high
       # Every installed package must carry a valid registry signature/provenance.

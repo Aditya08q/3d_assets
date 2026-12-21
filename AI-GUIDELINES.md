@@ -27,7 +27,7 @@ The AI must not:
 | 6 | Train on or persist proprietary brand data or client work without explicit owner approval | Model poisoning + IP risk |
 | 7 | Auto-commit, auto-push, or auto-deploy without human approval | Supply-chain risk |
 | 8 | Pull external data into prompts without sanitizing it (visitor chat text, scraped pages, third-party API responses) | Prompt injection / data poisoning |
-| 9 | Put a model API key, or any endpoint that spends money, in browser code | Anything bundled from `app/` is public; enforced by `check_site.py` R7 |
+| 9 | Put a model API key, or any endpoint that spends money, in browser code | Anything sent to the browser from `web/` is public; enforced by `check_site.py` R7 |
 
 ---
 
@@ -48,7 +48,7 @@ The AI must not:
 
 ## 4. The on-site AI agent
 
-The chat demo (the `#ai` section; markup in `app/index.html`, logic in `app/src/site.js`) has four personas (e-commerce assistant, SaaS support, lead qualifier, and an "Ask about Mark" studio concierge). Rules for every version of it:
+The chat demo (the `#ai` section; markup in `web/components/sections/AiAgents.tsx`, logic in `web/lib/studio.ts`) has four personas (e-commerce assistant, SaaS support, lead qualifier, and an "Ask about Mark" studio concierge). Rules for every version of it:
 
 - **Output is text, never markup.** Model replies are written with `textContent`. Anything that renders model output as HTML must go through `esc()` and will be caught by `check_site.py` R4 if it doesn't.
 - **Visitor text is data.** It goes in `user` turns, after the persona prompt, never concatenated into it.

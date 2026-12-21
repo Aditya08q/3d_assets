@@ -2,14 +2,16 @@
 """Static security policy check for the Mark website (stdlib only, no deps).
 
 Enforces SECURITY.md §2.4 (SAST) rules that generic scanners miss. Scans the
-Vite app's source: app/index.html and app/src/**/*.js (not node_modules/dist).
+Next.js app's source: web/app, web/components, web/lib (*.ts, *.tsx) and
+web/proxy.ts — not node_modules or .next.
 
   R1  No external <script src>: libraries come from locked npm packages and are
       bundled to our own origin. (A host allow-list + SRI rule remains in the
       code for any future exception approved through GOVERNANCE §3.)
   R2  No external stylesheets (fonts are self-hosted).
   R3  No dynamic-code sinks: eval(), new Function(), document.write(),
-      string-form setTimeout/setInterval, javascript: URLs.
+      string-form setTimeout/setInterval, javascript: URLs, and React's
+      dangerouslySetInnerHTML.
   R4  Untrusted values (form .value, file names, LLM output, URL/storage data)
       never reach an HTML sink (innerHTML / outerHTML / insertAdjacentHTML)
       unless wrapped in esc(...).
@@ -18,7 +20,7 @@ Vite app's source: app/index.html and app/src/**/*.js (not node_modules/dist).
   R6  The escape helper `esc` exists and escapes all five HTML metacharacters.
   R7  No model/API credentials in client code (keys belong behind a backend).
 
-Usage:  python3 scripts/check_site.py [path ...]    (default: app/index.html + app/src/**/*.js)
+Usage:  python3 scripts/check_site.py [path ...]    (default: the web/ app sources)
 Exit 0 = clean, 1 = violations (printed as file:line: rule: message).
 """
 from __future__ import annotations
@@ -57,6 +59,7 @@ DANGEROUS = [
     (re.compile(r"\bnew\s+Function\s*\("), "new Function()"),
     (re.compile(r"\bdocument\.write(ln)?\s*\("), "document.write()"),
     (re.compile(r"\bset(Timeout|Interval)\s*\(\s*['\"`]"), "string-form setTimeout/setInterval"),
+    (re.compile(r"\bdangerouslySetInnerHTML\b"), "dangerouslySetInnerHTML"),
     (re.compile(r"""href\s*=\s*['"]\s*javascript:""", re.I), "javascript: URL"),
 ]
 
@@ -214,7 +217,7 @@ def _scripts(html: str):
 def check_html(path: pathlib.Path) -> list[Violation]:
     rel = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
     html = path.read_text(encoding="utf-8")
-    if path.suffix in {".js", ".mjs"}:
+    if path.suffix in {".js", ".mjs", ".ts", ".tsx"}:
         # A JS module is one script; wrap it so the same rules apply unchanged.
         html = "<script>" + html + "</script>"
     v: list[Violation] = []
@@ -241,7 +244,7 @@ def check_html(path: pathlib.Path) -> list[Violation]:
                                    f"stylesheet host not allow-listed: {href.group(1)}"))
 
     # R3 — javascript: URLs anywhere in markup
-    for rx, name in DANGEROUS[4:]:
+    for rx, name in DANGEROUS[5:]:
         for m in rx.finditer(html):
             v.append(Violation(rel, _line_of(html, m.start()), "R3", name))
 
@@ -253,7 +256,7 @@ def check_html(path: pathlib.Path) -> list[Violation]:
     esc_ok = False
     for off, js in _scripts(html):
         # R3 — dynamic code
-        for rx, name in DANGEROUS[:4]:
+        for rx, name in DANGEROUS[:5]:
             for m in rx.finditer(js):
                 v.append(Violation(rel, _line_of(html, off + m.start()), "R3", name))
 
@@ -306,8 +309,11 @@ def check_html(path: pathlib.Path) -> list[Violation]:
 
 
 def default_paths() -> list[pathlib.Path]:
-    app = ROOT / "app"
-    return sorted([app / "index.html", *(app / "src").rglob("*.js")])
+    web = ROOT / "web"
+    files = [web / "proxy.ts"]
+    for sub in ("app", "components", "lib"):
+        files += [p for p in (web / sub).rglob("*") if p.suffix in {".ts", ".tsx"}]
+    return sorted(files)
 
 
 def main(argv: list[str]) -> int:

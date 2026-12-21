@@ -1,12 +1,13 @@
 # Mark — studio website
 
-The website for **Mark**: AI agents, drone light shows, outdoor billboard advertising and 3D printing. A Vite + npm project in [`app/`](app/), run under the same governance, security and AI rules as the owner's marketing workspace, on the Node path of [`SECURITY_CICD_FRAMEWORK.md`](SECURITY_CICD_FRAMEWORK.md).
+The website for **Mark**: AI agents, drone light shows, outdoor billboard advertising and 3D printing. A Next.js (React) + TypeScript app in [`web/`](web/), run under the same governance, security and AI rules as the owner's marketing workspace, on the Node path of [`SECURITY_CICD_FRAMEWORK.md`](SECURITY_CICD_FRAMEWORK.md).
 
 ```bash
-cd app
+cd web
 npm ci                       # exact versions from package-lock.json, install scripts disabled
-npm run dev                  # local dev server at http://localhost:5173
-npm run build && npm test    # production build in app/dist + built-site security tests
+npm run dev                  # local dev server at http://localhost:3000
+npm run typecheck            # TypeScript, strict
+npm run build && npm test    # production build + CSP/headers/nonce tests against `next start`
 npm run lint:security        # eslint-security, no inline disables
 cd ..
 python3 -m unittest discover -s tests -v    # XSS taint policy tests
@@ -37,5 +38,5 @@ python3 scripts/check_site.py               # site SAST policy
 4. **Enable GitHub secret scanning + push protection** (Settings → Code security).
 5. **If the repo is owned by an organization**, add the `GITLEAKS_LICENSE` Actions secret (personal repos don't need it).
 6. **At P1**, set the `STAGING_URL` repo variable and run `dast-zap` before going public.
-7. **Add `dist/` to `.gitignore`** so a local build can never be committed (AI tools are blocked from editing `.gitignore`).
+7. **Add `.next/` and `next-env.d.ts` to `.gitignore`** so a local build can never be committed (AI tools are blocked from editing `.gitignore`).
 8. Optionally create a local `CLAUDE.md` (gitignored) that points your AI tools at `AI-GUIDELINES.md` and `SECURITY_CICD_FRAMEWORK.md` §1.

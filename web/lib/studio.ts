@@ -1,7 +1,15 @@
-// The site's behaviour (moved verbatim from the former inline <script>).
-// Libraries arrive as globals from ./vendor.js, which main.js imports first.
-{
-const $=id=>document.getElementById(id);
+// @ts-nocheck -- LEGACY BEHAVIOUR MODULE, the only file allowed to opt out of type
+// checking (enforced by tests/policy.test.mjs). It is the original site script,
+// moved verbatim; it is being ported piece by piece into typed React components
+// (ROADMAP P1.5). New code must never be added here.
+// Site behaviour: WebGL swarm, scroll story, service tools, menus, i18n, sound.
+// Ported from the single-file site. React renders the markup (components/sections);
+// this module wires behaviour onto it once, after hydration (components/StudioRuntime).
+// Libraries are read from window (set by lib/vendor.ts before this runs).
+
+export function initStudio(): void {
+
+const $=(id:string):any=>document.getElementById(id);
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DPR=Math.min(devicePixelRatio||1,2);
 const T3=window.THREE,G=window.gsap,ST=window.ScrollTrigger;
@@ -588,4 +596,5 @@ else{const lc=$('lcv'),x=lc.getContext('2d'),W=innerWidth,H=innerHeight;lc.width
     if(P){for(const p of P){const k=ease(Math.max(0,Math.min(1,(T-p.d)/.6)));const X=p.sx+(p.tx-p.sx)*k,Y=p.sy+(p.ty-p.sy)*k+Math.sin(now/300+p.ph)*(1-k)*8;x.globalAlpha=.3+.7*k;x.drawImage(spr[p.c],X-7,Y-7,14,14)}x.globalAlpha=1}
     if(T>=.85)$('lmsg').textContent='Formation locked';
     if(T>=1.12&&!done){done=true;fontsP.then(boot);return}requestAnimationFrame(tick)};requestAnimationFrame(tick);setTimeout(()=>{if(document.body.classList.contains('lock'))boot()},5000)}
+
 }
