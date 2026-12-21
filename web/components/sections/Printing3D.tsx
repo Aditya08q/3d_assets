@@ -1,9 +1,13 @@
 // Generated from the original single-file markup; edit freely.
+import { MATS, MODELS, PCOL } from '@/lib/content/printing';
+
+import { Crumb, NextService } from '@/components/ServiceNav';
 export default function Printing3D() {
   return (
     <section className="band pillar vs" id="print" hidden>
       {' '}
       <div className="wrap">
+        <Crumb id="print" />
         {' '}
         <div className="ph rv">
           {' '}
@@ -52,7 +56,13 @@ export default function Printing3D() {
                 {'printed'}
               </div>
             </div>{' '}
-            <div className="mdl" id="mdl" role="group" aria-label="Sample models"></div>{' '}
+            <div className="mdl" id="mdl" role="group" aria-label="Sample models">
+              {MODELS.map(([k, n], i) => (
+                <button key={k} type="button" data-k={k} className={i ? '' : 'on'}>
+                  {n}
+                </button>
+              ))}
+            </div>{' '}
             <label className="drop" id="drop">
               <input type="file" id="upl" accept=".stl,.obj" />
               <svg viewBox="0 0 24 24">
@@ -65,7 +75,17 @@ export default function Printing3D() {
             {' '}
             <div className="q" style={{ paddingTop: '22px' }}>
               {' '}
-              <h3>{'Instant quote'}</h3> <div className="mats" id="mats"></div>{' '}
+              <h3>{'Instant quote'}</h3> <div className="mats" id="mats">
+                {MATS.map(([n, , d, c], i) => (
+                  <button key={n} type="button" data-i={i} className={i ? '' : 'on'}>
+                    <i style={{ background: c }}></i>
+                    <span>
+                      <b>{n}</b>
+                      <span>{d}</span>
+                    </span>
+                  </button>
+                ))}
+              </div>{' '}
               <div className="pcfg">
                 <span>
                   {'Colour '}
@@ -73,7 +93,11 @@ export default function Printing3D() {
                     {'Ivory'}
                   </b>
                 </span>
-                <div className="sw" id="pcol" aria-label="Print colour"></div>
+                <div className="sw" id="pcol" aria-label="Print colour">
+                  {PCOL.map(([n, c], i) => (
+                    <button key={n} type="button" data-i={i} style={{ background: c }} aria-label={n} title={n} className={i ? '' : 'on'}></button>
+                  ))}
+                </div>
               </div>{' '}
               <div className="row2" style={{ marginTop: '16px' }}>
                 {' '}
@@ -130,6 +154,7 @@ export default function Printing3D() {
             </p>{' '}
           </div>{' '}
         </div>{' '}
+        <NextService id="print" />
       </div>{' '}
     </section>
   );

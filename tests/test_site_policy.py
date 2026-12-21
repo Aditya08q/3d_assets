@@ -49,7 +49,7 @@ class SitePolicyTests(unittest.TestCase):
     def test_user_input_never_reaches_html_unescaped(self):
         # 1) the real site passes R4/R5
         sources = check_site.default_paths()
-        self.assertTrue(any(p.name == "studio.ts" for p in sources), "lib/studio.ts not scanned")
+        self.assertTrue(any(p.name == "chat.ts" and p.parent.name == "studio" for p in sources), "lib/studio/chat.ts not scanned")
         for p in sources:
             bad = [v for v in check_site.check_html(p) if v.rule in {"R4", "R5", "R6"}]
             self.assertEqual(bad, [], "\n".join(map(str, bad)))
@@ -112,6 +112,18 @@ class SitePolicyTests(unittest.TestCase):
             p = pathlib.Path(d) / "t.html"
             p.write_text(weak, encoding="utf-8")
             self.assertIn("R6", rules(check_site.check_html(p)))
+
+    def test_app_typescript_has_no_html_sinks(self):
+        for snippet in ["el.innerHTML = '<b>x</b>';", "el.outerHTML = s;", "el.insertAdjacentHTML('beforeend', s);",
+                        "r.createContextualFragment(s);", "el.innerHTML += esc(s);"]:
+            with self.subTest(snippet=snippet), tempfile.TemporaryDirectory() as d:
+                p = pathlib.Path(d) / "t.ts"
+                p.write_text(snippet, encoding="utf-8")
+                self.assertIn("R8", rules(check_site.check_html(p)))
+        with tempfile.TemporaryDirectory() as d:
+            p = pathlib.Path(d) / "t.ts"
+            p.write_text("el.textContent = s; if (a.innerHTML === b) {}", encoding="utf-8")
+            self.assertNotIn("R8", rules(check_site.check_html(p)))
 
     def test_no_model_keys_in_client_code(self):
         self.assertIn("R7", rules(run("const k='sk-ant-api03-" + "x" * 30 + "';")))
