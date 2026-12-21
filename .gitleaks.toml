@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Paths and patterns safe by construction"
+paths = ['''\.env\.example$''', '''\.gitleaks\.toml$''', '''tests/test_site_policy\.py$''']
+regexes = [
+    '''your-[a-z-]*-(key|token|secret)''',
+    '''EXAMPLE_[A-Z_]+''',
+    '''xxxx+''',
+]

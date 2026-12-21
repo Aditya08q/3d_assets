@@ -1,0 +1,16 @@
+# Only GitHub Actions today: the repo has no package manifests. CDN libraries in
+# site/index.html are pinned by version + SRI and are bumped by hand (docs/site.md §4).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: monday, time: "07:00", timezone: Asia/Kolkata }
+    target-branch: dev
+    open-pull-requests-limit: 1
+    cooldown:
+      default-days: 7       # let a fresh release age a week before adopting it
+    labels: [dependencies, ci]
+    commit-message: { prefix: "deps(ci)" }
+    groups:
+      actions:
+        patterns: ["*"]

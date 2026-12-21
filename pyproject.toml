@@ -1,0 +1,13 @@
+# Tooling config only. The repo has zero runtime Python dependencies:
+# scripts/check_site.py and tests/ use the standard library.
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "S", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S108"]

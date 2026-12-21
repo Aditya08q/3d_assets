@@ -1,0 +1,27 @@
+# Activate per clone:  pre-commit install   (needs: brew install gitleaks)
+repos:
+  - repo: local
+    hooks:
+      # Fail-closed secret scan of staged changes: a missing gitleaks BLOCKS.
+      - id: gitleaks
+        name: gitleaks (secret scan of staged changes)
+        entry: scripts/gitleaks-precommit.sh
+        language: system
+        pass_filenames: false
+
+      # Credential-shaped and local-only files can never be staged.
+      - id: block-forbidden-files
+        name: Block credential / local-only files
+        entry: scripts/check-forbidden-files.sh
+        language: script
+        pass_filenames: true
+        files: '(^|/)(\.env(\..*)?|credentials\.json|[^/]+\.(key|pem)|secrets/.*|CLAUDE\.md|AGENTS\.md)$'
+        exclude: '(^|/)\.env\.example$'
+
+      # Site security policy (SRI, XSS sinks, dynamic code, client-side keys).
+      - id: site-policy
+        name: site security policy (scripts/check_site.py)
+        entry: python3 scripts/check_site.py
+        language: system
+        pass_filenames: false
+        files: '^(site/|scripts/check_site\.py)'

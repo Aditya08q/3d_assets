@@ -1,0 +1,19 @@
+# Owner review is required for every path below (enable "Require review from
+# Code Owners" in branch protection for main and dev — see README owner actions).
+*                              @Aditya08q
+
+# Security-sensitive paths — called out explicitly so intent survives a future
+# change to the catch-all line above.
+/GOVERNANCE.md                 @Aditya08q
+/SECURITY.md                   @Aditya08q
+/AI-GUIDELINES.md              @Aditya08q
+/SECURITY_CICD_FRAMEWORK.md    @Aditya08q
+/.github/                      @Aditya08q
+/.claude/                      @Aditya08q
+**/.gitignore                  @Aditya08q
+/.env.example                  @Aditya08q
+/.gitleaks.toml                @Aditya08q
+/.pre-commit-config.yaml       @Aditya08q
+/scripts/                      @Aditya08q
+/tests/                        @Aditya08q
+/pyproject.toml                @Aditya08q

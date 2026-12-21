@@ -1,0 +1,156 @@
+# GOVERNANCE
+
+> **Status:** Living document. Update in the **same commit** as any structural change.
+> **Owner:** Aditya (`@Aditya08q`, sole approver — see [`.github/CODEOWNERS`](.github/CODEOWNERS)).
+> **Project:** the public website for **Mark**, a studio offering AI agents, drone light shows, outdoor billboard advertising and 3D printing.
+
+This is the single source of truth for how this repository is organized, how change happens, and what cannot be compromised. It mirrors the governance model of the owner's marketing workspace, adapted to a static website.
+
+---
+
+## 1. Non-negotiable rules
+
+These are hard constraints. Any PR that violates them must be rejected.
+
+1. **AI security is non-negotiable.** No PII leakage, data loss, data/model poisoning, toxic output, or jailbreak-assist — on the site or in how it is built.
+2. **Secure by design.** Security is a property of the system, not a feature toggle. Threat-model before code: a new surface lands with its [`SECURITY.md`](SECURITY.md) §1 row in the same PR.
+3. **No SAST / DAST / MAST vulnerabilities.** Static checks must pass before merge; dynamic (ZAP) checks must pass before a deploy goes public; mobile browsers are tested like desktop ones.
+4. **One MD per major component.** Kept under [`docs/`](docs/). No doc explosion.
+5. **This file is the centralized governance MD.** Update on every major change.
+6. **The owner-only charter is not in this repo** and never will be.
+7. **CODEOWNERS protects sensitive paths.** See [`.github/CODEOWNERS`](.github/CODEOWNERS).
+8. **No AI access to credentials.** `.env*`, `secrets/`, `credentials.json`, `*.key`, `*.pem` are denied at the harness level — see [`.claude/settings.json`](.claude/settings.json) and [`SECURITY.md`](SECURITY.md).
+9. **Branch-per-feature; promote `dev` → `main`.** No direct commits to `main`. No direct commits to `dev`. See §6.
+10. **No secret ever ships to the browser.** Everything under `site/` is public the moment it deploys. Model keys, webhook URLs and form endpoints that need a secret live behind a server-side function, never in HTML/JS.
+11. **Leads are personal data.** Names, emails and phone numbers collected by site forms are never committed, logged in plain text, or pasted into an AI prompt.
+
+Full reasoning: [`SECURITY.md`](SECURITY.md) and [`AI-GUIDELINES.md`](AI-GUIDELINES.md). DevSecOps blueprint: [`SECURITY_CICD_FRAMEWORK.md`](SECURITY_CICD_FRAMEWORK.md).
+
+---
+
+## 2. Repo map
+
+```
+.
+├── GOVERNANCE.md               ← you are here
+├── SECURITY.md                 ← threat model + hard rules for the site
+├── AI-GUIDELINES.md            ← rules for AI use (building the site + the on-site AI agent)
+├── SECURITY_CICD_FRAMEWORK.md  ← reference DevSecOps blueprint this repo implements
+├── CONTRIBUTING.md             ← fork → branch → PR into dev, local checks
+├── ROADMAP.md                  ← phases P0–P4 and decisions
+├── README.md                   ← short overview + owner action items
+├── .env.example                ← env var NAMES only (reserved for future server functions)
+├── .gitleaks.toml              ← secret-scan config (default rules + placeholders)
+├── .pre-commit-config.yaml     ← fail-closed local hooks
+├── pyproject.toml              ← ruff config for the Python tooling
+├── .claude/
+│   └── settings.json           ← harness deny rules (no AI read of secrets)
+├── .github/
+│   ├── CODEOWNERS
+│   ├── pull_request_template.md
+│   ├── dependabot.yml          ← GitHub Actions updates, grouped, into dev
+│   └── workflows/
+│       ├── ci.yml              ← tests + site policy + load-bearing XSS guard
+│       ├── security.yml        ← gitleaks, semgrep, bandit, ruff, CDN SRI verify
+│       ├── forbidden-files-guard.yml
+│       ├── gitignore-guard.yml
+│       └── dast-zap.yml        ← ZAP baseline vs staging (manual until P1)
+├── docs/
+│   └── site.md                 ← the website component: structure, features, deploy headers
+├── scripts/
+│   ├── check_site.py           ← site SAST policy (SRI, XSS sinks, eval, client-side keys)
+│   ├── verify_sri.py           ← re-hash CDN scripts against pinned SRI
+│   ├── gitleaks-precommit.sh
+│   └── check-forbidden-files.sh
+├── tests/
+│   └── test_site_policy.py     ← security-invariant tests (stdlib unittest)
+└── site/
+    └── index.html              ← the single-file website
+```
+
+---
+
+## 3. Change protocol
+
+Any change of the following kinds is **major** and requires updating this file in the same commit:
+
+- A new page, component, or server-side function is added (e.g., a lead-form handler, the live chat proxy).
+- A new third-party origin is loaded by the site (script, style, font, image, iframe, analytics pixel).
+- Security posture changes (new deny rule, new gitignore entry, new CODEOWNERS line, new or relaxed CI check, CSP change).
+- A new data flow touches personal data (a form starts sending somewhere, analytics added, cookies set).
+- A non-negotiable rule is amended (rare — requires owner sign-off in the commit).
+
+The PR description must include a "Governance touched?" line answering **yes** or **no/why-not**.
+
+---
+
+## 4. Doc index — what to read for what
+
+| You want to … | Read this |
+|---|---|
+| Onboard a collaborator | This file → `SECURITY.md` → `AI-GUIDELINES.md` → `CONTRIBUTING.md` |
+| Understand or change the website | [`docs/site.md`](docs/site.md) |
+| See what's being built next | [`ROADMAP.md`](ROADMAP.md) |
+| Set up CI / branch protection / hooks | [`SECURITY_CICD_FRAMEWORK.md`](SECURITY_CICD_FRAMEWORK.md) + README owner actions |
+| Run the security checks locally | [`CONTRIBUTING.md`](CONTRIBUTING.md) §4 |
+
+---
+
+## 5. Change log
+
+| Date | Change | PR / commit |
+|---|---|---|
+| 2026-12-21 | **Initial governance + security scaffold.** Repo created on the owner's Desktop as `mark-website` with the single-file site under `site/`. Adopts the owner's marketing-workspace governance, security and AI-guidelines model adapted to a static site, plus `SECURITY_CICD_FRAMEWORK.md`. Security posture: (1) all four CDN scripts (three.js r128, GSAP 3.12.2 + ScrollTrigger, Lenis 1.1.13) pinned with **SRI sha384 + crossorigin + no-referrer**; `meta referrer` set to `strict-origin-when-cross-origin`; (2) `scripts/check_site.py` encodes the site SAST policy (CDN allow-list + SRI, no `eval`/`new Function`/`document.write`, untrusted values reach HTML sinks only through `esc()`, no model keys client-side) with a load-bearing CI test `test_user_input_never_reaches_html_unescaped`; (3) `scripts/verify_sri.py` re-hashes CDN scripts on every PR and weekly; (4) CI: `ci.yml`, `security.yml` (gitleaks history, semgrep, bandit, ruff, SRI verify), `forbidden-files-guard.yml`, `gitignore-guard.yml`, manual `dast-zap.yml`; **every** action (first- and third-party) pinned to a full commit SHA; Dependabot (Actions only) groups updates into `dev` with a 7-day cooldown; (5) `.claude/settings.json` denies AI reads of credential files and AI edits of `.gitignore`/its own settings; (6) fail-closed pre-commit (gitleaks, forbidden files, site policy). Zero runtime dependencies. | this commit |
+
+---
+
+## 6. Git workflow
+
+Every major feature is developed on its own branch off `dev`, merged into `dev`, and only promoted to `main` once validated.
+
+```
+main      ← release-ready; what is deployed. Direct pushes forbidden (branch protection enforces).
+ ↑  (merge with --no-ff)
+dev       ← integration. All features land here first. Direct pushes forbidden.
+ ↑  (merge with --no-ff)
+feat/*    ← one branch per feature. Off dev, back to dev.
+fix/*     ← bug fixes.
+chore/*   ← non-feature work (docs, deps, CI, config).
+```
+
+### Hard rules
+
+- **No direct commits to `main`.** Ever.
+- **No direct commits to `dev`.** Use a feature/fix/chore branch.
+- **Use `--no-ff` merges** so the branch history is preserved in the log.
+- **Branch protection on `main` and `dev`** must require Code Owner review and the `ci` / `security` / `forbidden-files-guard` checks (GitHub → Settings → Branches). See README "Owner action items".
+- **Branches are short-lived** — merge or delete within a week.
+- The initial scaffold commit predates the branches and is the only exception.
+
+### What counts as "major" — i.e. requires a branch
+
+- A new page, section, interactive tool, or server-side function.
+- A new third-party origin, a CDN library bump, or a security policy change.
+- Anything touching `GOVERNANCE.md`, `SECURITY.md`, `AI-GUIDELINES.md`, `.github/`, `.claude/`, `scripts/`, `tests/`.
+
+### What MAY skip the feature branch (still cannot skip `dev`)
+
+- Single-line typo fixes in copy or non-security docs.
+- Price or text updates that change no markup structure or script.
+
+These may go directly to `dev` via a short-lived branch, but **never directly to `main`**.
+
+### Standard flow
+
+```bash
+git checkout dev && git pull
+git checkout -b feat/<short-slug>
+# ... commit work on the branch ...
+git push -u origin feat/<short-slug>
+# open a PR into dev; merge after review + green checks
+# release: PR dev → main
+```
+
+### Hotfix exception
+
+A production-impacting bug (e.g., an XSS report against the live site) may branch from `main` as `hotfix/<slug>`, merge to `main` AND back to `dev` in the same session. The change log entry must call out the hotfix.

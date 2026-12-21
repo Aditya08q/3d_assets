@@ -1,0 +1,25 @@
+name: forbidden-files-guard
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Verify credential-shaped and local-only files are not tracked
+        # This repo intentionally TRACKS its policy docs (SECURITY.md etc.); the
+        # forbidden set is credential-shaped paths plus local-only AI notes.
+        run: |
+          violations=$(git ls-files | grep -E '(^|/)(\.env(\..*)?|credentials\.json|[^/]+\.(key|pem)|CLAUDE\.md|AGENTS\.md)$|(^|/)secrets/' | grep -vE '(^|/)\.env\.example$' || true)
+          if [ -n "$violations" ]; then
+            echo "::error::Forbidden files are tracked:"; echo "$violations"
+            echo "Remove them from the index and ROTATE any secret they held (SECURITY.md §3)."
+            exit 1
+          fi
+          echo "OK — no forbidden files tracked."

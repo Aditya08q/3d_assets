@@ -1,0 +1,22 @@
+name: gitignore-guard
+on:
+  pull_request:
+    paths: ["**/.gitignore"]
+permissions:
+  contents: read
+jobs:
+  check-required-entries:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Verify .gitignore still protects secrets and PII exports
+        run: |
+          required=(".env" ".env.*" "!.env.example" "*.key" "*.pem" "credentials.json" "secrets/" "CLAUDE.md" "AGENTS.md" "scratch/")
+          fail=0
+          for e in "${required[@]}"; do
+            grep -qxF -- "$e" .gitignore || { echo "MISSING from .gitignore: $e"; fail=1; }
+          done
+          [ $fail -eq 0 ] || { echo "Restore the removed protection entries."; exit 1; }
+          echo ".gitignore OK."

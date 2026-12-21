@@ -1,0 +1,25 @@
+# --- Secrets (SECURITY.md §2.1) — never remove these lines; gitignore-guard CI enforces them ---
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+credentials.json
+secrets/
+
+# --- Local-only AI operating notes (SECURITY_CICD_FRAMEWORK §5) ---
+CLAUDE.md
+AGENTS.md
+.claude/settings.local.json
+
+# --- Lead / analytics exports: PII never enters git (SECURITY.md §2.3) ---
+scratch/
+
+# --- Tooling ---
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+node_modules/
+.DS_Store

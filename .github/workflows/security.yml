@@ -1,0 +1,92 @@
+name: security
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+  schedule:
+    - cron: "0 7 * * 1"   # weekly Monday — CDN drift + newly-published rules
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # --- Secrets: gitleaks (tree + full history) ---
+  gitleaks:
+    name: gitleaks (secret scanning)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # Third-party action pinned to a full commit SHA, not a moving tag.
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # A private repo owned by an ORGANIZATION needs GITLEAKS_LICENSE.
+          # Personal-account repos do not.
+
+  # --- SAST: semgrep (HTML/JS + the Python tooling) ---
+  semgrep:
+    name: SAST (semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - run: pip install semgrep==1.168.0
+      - name: Scan
+        run: >
+          semgrep scan --error --metrics off
+          --config p/owasp-top-ten
+          --config p/javascript
+          --config p/python
+          --config p/secrets
+          .
+
+  # --- SAST: bandit + ruff over the Python tooling ---
+  bandit:
+    name: SAST (bandit, Python tooling)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - run: pip install bandit==1.9.4
+      - run: bandit -r scripts/ -ll
+
+  ruff:
+    name: ruff (Python correctness)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - run: pip install ruff==0.15.20
+      - run: ruff check .
+
+  # --- Supply chain: CDN scripts still match their pinned SRI hashes ---
+  sri-verify:
+    name: SCA (CDN SRI verify)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.13" }
+      - run: python scripts/verify_sri.py

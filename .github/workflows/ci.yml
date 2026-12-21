@@ -1,0 +1,37 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main, dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  site-policy:
+    name: tests + site security policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      # Zero dependencies: stdlib unittest + stdlib checker. Nothing to install.
+      - name: Run test suite
+        run: python -m unittest discover -s tests -v
+      - name: Site security policy (SRI, XSS sinks, dynamic code, client-side keys)
+        run: python scripts/check_site.py
+      - name: Confirm the load-bearing security regression test ran
+        # If someone deletes/renames the test that proves untrusted input can never
+        # reach an HTML sink unescaped, fail the build. The NAME is load-bearing.
+        run: |
+          grep -q "def test_user_input_never_reaches_html_unescaped" tests/test_site_policy.py \
+            || { echo "CRITICAL: XSS guard test missing or renamed"; exit 1; }
+          python -m unittest -v tests.test_site_policy.SitePolicyTests.test_user_input_never_reaches_html_unescaped
