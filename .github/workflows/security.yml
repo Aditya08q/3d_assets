@@ -4,7 +4,7 @@ on:
   push:
     branches: [main, dev]
   schedule:
-    - cron: "0 7 * * 1"   # weekly Monday — CDN drift + newly-published rules
+    - cron: "0 7 * * 1"   # weekly Monday — newly-disclosed CVEs + new rules
 
 permissions:
   contents: read
@@ -79,14 +79,40 @@ jobs:
       - run: pip install ruff==0.15.20
       - run: ruff check .
 
-  # --- Supply chain: CDN scripts still match their pinned SRI hashes ---
-  sri-verify:
-    name: SCA (CDN SRI verify)
+  # --- SAST: ESLint security (no inline disables) ---
+  eslint-security:
+    name: SAST (eslint-security, app/)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run: { working-directory: app }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: { persist-credentials: false }
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with: { python-version: "3.13" }
-      - run: python scripts/verify_sri.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - run: npm ci
+      # eslint-plugin-security + eslint-plugin-no-unsanitized, run with
+      # --no-inline-config so a source file cannot switch a rule off.
+      - run: npm run lint:security
+
+  # --- SCA: npm audit against the lockfile ---
+  npm-audit:
+    name: SCA (npm audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run: { working-directory: app }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      # Reads package-lock.json directly; fails on high+ (incl. dev deps).
+      - run: npm audit --audit-level=high
+      # Every installed package must carry a valid registry signature/provenance.
+      - run: npm ci && npm audit signatures

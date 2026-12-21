@@ -1,7 +1,25 @@
-# Only GitHub Actions today: the repo has no package manifests. CDN libraries in
-# site/index.html are pinned by version + SRI and are bumped by hand (docs/site.md §4).
+# npm (app/) + GitHub Actions. Patch/minor grouped weekly into dev; majors
+# deferred (three.js is deliberately held at r128 — see docs/site.md §4).
 version: 2
 updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule: { interval: weekly, day: monday, time: "07:00", timezone: Asia/Kolkata }
+    target-branch: dev
+    open-pull-requests-limit: 1
+    cooldown:
+      default-days: 7       # let a fresh release age a week before adopting it
+    labels: [dependencies, javascript]
+    commit-message: { prefix: "deps(js)" }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "three"   # pinned to r128: the site's code targets that API
+    groups:
+      js-deps:
+        patterns: ["*"]
+        update-types: ["patch", "minor"]
+
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly, day: monday, time: "07:00", timezone: Asia/Kolkata }

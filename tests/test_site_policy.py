@@ -40,15 +40,17 @@ def rules(vs) -> set:
 class SitePolicyTests(unittest.TestCase):
     # ---- the real site -------------------------------------------------
     def test_real_site_is_clean(self):
-        pages = sorted((ROOT / "site").rglob("*.html"))
-        self.assertTrue(pages, "no site pages found")
+        pages = check_site.default_paths()
+        self.assertTrue(pages, "no site sources found")
         vs = [v for p in pages for v in check_site.check_html(p)]
         self.assertEqual(vs, [], "\n".join(map(str, vs)))
 
     # ---- LOAD-BEARING: name is referenced by .github/workflows/ci.yml ----
     def test_user_input_never_reaches_html_unescaped(self):
         # 1) the real site passes R4/R5
-        for p in sorted((ROOT / "site").rglob("*.html")):
+        sources = check_site.default_paths()
+        self.assertTrue(any(p.name == "site.js" for p in sources), "site.js not scanned")
+        for p in sources:
             bad = [v for v in check_site.check_html(p) if v.rule in {"R4", "R5", "R6"}]
             self.assertEqual(bad, [], "\n".join(map(str, bad)))
         # 2) the checker still catches every taint source it claims to
@@ -89,14 +91,18 @@ class SitePolicyTests(unittest.TestCase):
                 self.assertIn("R3", rules(run(snippet)))
         self.assertIn("R3", rules(run("", head='<a href="javascript:alert(1)">x</a>')))
 
-    def test_external_scripts_need_sri_and_allowlisted_host(self):
-        ok = f'<script src="https://cdnjs.cloudflare.com/ajax/libs/x/1/x.min.js" {SRI}></script>'
-        self.assertNotIn("R1", rules(run("", head=ok)))
-        no_sri = '<script src="https://cdnjs.cloudflare.com/ajax/libs/x/1/x.min.js"></script>'
-        self.assertIn("R1", rules(run("", head=no_sri)))
-        evil = f'<script src="https://evil.example.com/x.js" {SRI}></script>'
-        self.assertIn("R1", rules(run("", head=evil)))
-        css = '<link rel="stylesheet" href="https://evil.example.com/x.css">'
+    def test_no_third_party_scripts_or_styles(self):
+        # Libraries are bundled from npm; any external origin is rejected, even a
+        # well-known CDN with SRI. A new origin is a governance change.
+        for tag in [
+            f'<script src="https://cdnjs.cloudflare.com/ajax/libs/x/1/x.min.js" {SRI}></script>',
+            '<script src="https://cdn.jsdelivr.net/npm/x@1/x.js"></script>',
+            f'<script src="https://evil.example.com/x.js" {SRI}></script>',
+        ]:
+            with self.subTest(tag=tag):
+                self.assertIn("R1", rules(run("", head=tag)))
+        self.assertNotIn("R1", rules(run("", head='<script type="module" src="/src/main.js"></script>')))
+        css = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=X">'
         self.assertIn("R2", rules(run("", head=css)))
 
     def test_escape_helper_must_cover_all_metacharacters(self):

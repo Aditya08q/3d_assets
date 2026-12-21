@@ -10,9 +10,9 @@ Please skim [`GOVERNANCE.md`](GOVERNANCE.md) (the rules), [`SECURITY.md`](SECURI
 
 Everything here needs no secrets:
 
-- Copy, layout, styles and animation in `site/index.html`.
+- Copy and markup in `app/index.html`, styles in `app/src/styles.css`, behaviour in `app/src/site.js`.
 - The interactive tools on the site (chat demo, drone-show planner, billboard map, 3D-print quote).
-- The security tooling in `scripts/` and its tests in `tests/` (Python standard library only).
+- The security tooling in `scripts/` and `tests/` (Python standard library) and `app/tests/` (Node's built-in test runner).
 - Docs under `docs/`.
 
 ## 2. What is deliberately NOT in the repo
@@ -38,13 +38,18 @@ cd <repo>
 brew install gitleaks pre-commit      # or: pip install pre-commit
 pre-commit install
 
-# 3. Preview the site locally
-python3 -m http.server 8000 --directory site    # open http://localhost:8000
+# 3. Install and run the site (Node 22+)
+cd app
+npm ci                                # lockfile-exact; .npmrc disables install scripts
+npm run dev                           # http://localhost:5173
 
-# 4. Run the security baseline (no credentials, no installs needed)
+# 4. Run the security baseline (no credentials needed)
+npm run build && npm test             # built-site invariants: CSP, no inline/3rd-party, lockfile
+npm run lint:security                 # eslint-security, --no-inline-config
+npm audit --audit-level=high
+cd ..
 python3 -m unittest discover -s tests -v
 python3 scripts/check_site.py
-python3 scripts/verify_sri.py         # needs network; re-hashes the CDN scripts
 ```
 
 ## 5. Workflow
@@ -61,18 +66,18 @@ your fork → feature branch → PR against `dev`
 
 ## 6. Security do's and don'ts
 
-**Never** commit `.env` or any real token, `*.key` / `*.pem`, or lead PII. **Never** put an API key or a secret-bearing URL in `site/`: the whole folder is public on deploy.
+**Never** commit `.env` or any real token, `*.key` / `*.pem`, or lead PII. **Never** put an API key or a secret-bearing URL in `app/`: everything it bundles is public on deploy.
 
 When you render anything a visitor typed, uploaded or that came from a model, use `textContent`, or wrap it in `esc(...)` if it must be HTML. `scripts/check_site.py` will fail the build otherwise.
 
-Adding a script from a CDN? It must be on an allow-listed host, pinned to an exact version, and carry an SRI hash (`python3 scripts/verify_sri.py --print` shows it). New hosts are a governance change.
+Need a library? Add it with `npm install --save-exact <pkg>` and say why in the PR; the lockfile change is owner-reviewed. Never add a `<script src="https://…">` or a remote stylesheet/font: the build is first-party only and the CSP will block it. Don't write `eslint-disable` comments: the security lint runs with `--no-inline-config`.
 
 If you think you've committed a secret, **stop and tell the owner immediately** so it can be rotated (see [`SECURITY.md`](SECURITY.md) §3).
 
 ## 7. PR checklist
 
 - [ ] No secrets, tokens, lead data, or PII in the diff.
-- [ ] `python3 -m unittest discover -s tests` passes and `python3 scripts/check_site.py` is clean.
+- [ ] `npm run build && npm test`, `npm run lint:security`, `python3 -m unittest discover -s tests` and `python3 scripts/check_site.py` all pass.
 - [ ] `pre-commit run --all-files` is clean.
 - [ ] Tested on a phone-sized viewport and with reduced motion.
 - [ ] AI-generated copy or code was reviewed by a human.

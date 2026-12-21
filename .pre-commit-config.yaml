@@ -24,4 +24,4 @@ repos:
         entry: python3 scripts/check_site.py
         language: system
         pass_filenames: false
-        files: '^(site/|scripts/check_site\.py)'
+        files: '^(app/index\.html|app/src/|scripts/check_site\.py)'
