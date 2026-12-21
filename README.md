@@ -1,11 +1,16 @@
 # Mark — studio website
 
-The website for **Mark**: AI agents, drone light shows, outdoor billboard advertising and 3D printing. One static page in [`site/index.html`](site/index.html), run under the same governance, security and AI rules as the owner's marketing workspace.
+The website for **Mark**: AI agents, drone light shows, outdoor billboard advertising and 3D printing. A Vite + npm project in [`app/`](app/), run under the same governance, security and AI rules as the owner's marketing workspace, on the Node path of [`SECURITY_CICD_FRAMEWORK.md`](SECURITY_CICD_FRAMEWORK.md).
 
 ```bash
-python3 -m http.server 8000 --directory site        # preview at http://localhost:8000
-python3 -m unittest discover -s tests -v            # security-invariant tests
-python3 scripts/check_site.py                       # site SAST policy
+cd app
+npm ci                       # exact versions from package-lock.json, install scripts disabled
+npm run dev                  # local dev server at http://localhost:5173
+npm run build && npm test    # production build in app/dist + built-site security tests
+npm run lint:security        # eslint-security, no inline disables
+cd ..
+python3 -m unittest discover -s tests -v    # XSS taint policy tests
+python3 scripts/check_site.py               # site SAST policy
 ```
 
 | Read | For |
@@ -15,7 +20,7 @@ python3 scripts/check_site.py                       # site SAST policy
 | [`AI-GUIDELINES.md`](AI-GUIDELINES.md) | How AI may be used to build the site, and rules for the on-site AI agent |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | Fork → branch → PR into `dev`, local checks |
 | [`ROADMAP.md`](ROADMAP.md) | Phases P0–P5 and decisions |
-| [`docs/site.md`](docs/site.md) | Sections, data flows, third-party origins, deploy headers |
+| [`docs/site.md`](docs/site.md) | Sections, data flows, dependencies, CSP and deploy headers |
 | [`SECURITY_CICD_FRAMEWORK.md`](SECURITY_CICD_FRAMEWORK.md) | The DevSecOps blueprint this repo implements |
 
 ## Owner action items
@@ -32,4 +37,5 @@ python3 scripts/check_site.py                       # site SAST policy
 4. **Enable GitHub secret scanning + push protection** (Settings → Code security).
 5. **If the repo is owned by an organization**, add the `GITLEAKS_LICENSE` Actions secret (personal repos don't need it).
 6. **At P1**, set the `STAGING_URL` repo variable and run `dast-zap` before going public.
-7. Optionally create a local `CLAUDE.md` (gitignored) that points your AI tools at `AI-GUIDELINES.md` and `SECURITY_CICD_FRAMEWORK.md` §1.
+7. **Add `dist/` to `.gitignore`** so a local build can never be committed (AI tools are blocked from editing `.gitignore`).
+8. Optionally create a local `CLAUDE.md` (gitignored) that points your AI tools at `AI-GUIDELINES.md` and `SECURITY_CICD_FRAMEWORK.md` §1.

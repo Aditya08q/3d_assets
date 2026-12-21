@@ -26,7 +26,7 @@ jobs:
       # Zero dependencies: stdlib unittest + stdlib checker. Nothing to install.
       - name: Run test suite
         run: python -m unittest discover -s tests -v
-      - name: Site security policy (SRI, XSS sinks, dynamic code, client-side keys)
+      - name: Site security policy (no third-party origins, XSS sinks, dynamic code, client-side keys)
         run: python scripts/check_site.py
       - name: Confirm the load-bearing security regression test ran
         # If someone deletes/renames the test that proves untrusted input can never
@@ -35,3 +35,27 @@ jobs:
           grep -q "def test_user_input_never_reaches_html_unescaped" tests/test_site_policy.py \
             || { echo "CRITICAL: XSS guard test missing or renamed"; exit 1; }
           python -m unittest -v tests.test_site_policy.SitePolicyTests.test_user_input_never_reaches_html_unescaped
+
+  node:
+    name: build + test (Node, app/)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      # Lockfile-exact install; app/.npmrc sets ignore-scripts=true so no
+      # dependency install script ever runs in CI.
+      - run: npm ci
+      - run: npm run build
+      # Built-site invariants: CSP present with script-src 'self', no inline
+      # scripts, no third-party origins, lockfile https + sha512 only.
+      - run: npm test

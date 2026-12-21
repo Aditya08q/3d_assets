@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Static security policy check for the Mark website (stdlib only, no deps).
 
-Enforces SECURITY.md §2.4 (SAST) rules that generic scanners miss in a
-single-file site with inline scripts:
+Enforces SECURITY.md §2.4 (SAST) rules that generic scanners miss. Scans the
+Vite app's source: app/index.html and app/src/**/*.js (not node_modules/dist).
 
-  R1  External <script src> must come from an allow-listed CDN host and carry
-      Subresource Integrity (sha384/sha512) + crossorigin.
-  R2  External stylesheets must come from an allow-listed host.
+  R1  No external <script src>: libraries come from locked npm packages and are
+      bundled to our own origin. (A host allow-list + SRI rule remains in the
+      code for any future exception approved through GOVERNANCE §3.)
+  R2  No external stylesheets (fonts are self-hosted).
   R3  No dynamic-code sinks: eval(), new Function(), document.write(),
       string-form setTimeout/setInterval, javascript: URLs.
   R4  Untrusted values (form .value, file names, LLM output, URL/storage data)
@@ -17,7 +18,7 @@ single-file site with inline scripts:
   R6  The escape helper `esc` exists and escapes all five HTML metacharacters.
   R7  No model/API credentials in client code (keys belong behind a backend).
 
-Usage:  python3 scripts/check_site.py [path ...]    (default: site/*.html)
+Usage:  python3 scripts/check_site.py [path ...]    (default: app/index.html + app/src/**/*.js)
 Exit 0 = clean, 1 = violations (printed as file:line: rule: message).
 """
 from __future__ import annotations
@@ -31,10 +32,10 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 # Hosts allowed to serve executable script. Adding one is a security-posture
 # change (GOVERNANCE.md §3) — update the change log in the same commit.
-SCRIPT_HOSTS = {"cdnjs.cloudflare.com", "cdn.jsdelivr.net"}
-# Google Fonts CSS is generated per user-agent, so SRI is impossible; it is
-# allowed as a stylesheet host only (never as a script host).
-STYLE_HOSTS = {"fonts.googleapis.com"}
+# Empty since the move to npm + Vite (2026-12-21): the site loads nothing from
+# another origin.
+SCRIPT_HOSTS: set[str] = set()
+STYLE_HOSTS: set[str] = set()
 
 # Functions in the site whose argument is written into the DOM as HTML.
 SINK_WRAPPERS = {"add": 1}  # name -> index of the html argument
@@ -213,6 +214,9 @@ def _scripts(html: str):
 def check_html(path: pathlib.Path) -> list[Violation]:
     rel = str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else str(path)
     html = path.read_text(encoding="utf-8")
+    if path.suffix in {".js", ".mjs"}:
+        # A JS module is one script; wrap it so the same rules apply unchanged.
+        html = "<script>" + html + "</script>"
     v: list[Violation] = []
 
     # R1 / R2 — external resources
@@ -301,8 +305,13 @@ def check_html(path: pathlib.Path) -> list[Violation]:
     return v
 
 
+def default_paths() -> list[pathlib.Path]:
+    app = ROOT / "app"
+    return sorted([app / "index.html", *(app / "src").rglob("*.js")])
+
+
 def main(argv: list[str]) -> int:
-    paths = [pathlib.Path(p).resolve() for p in argv] or sorted((ROOT / "site").rglob("*.html"))
+    paths = [pathlib.Path(p).resolve() for p in argv] or default_paths()
     if not paths:
         print("check_site: no HTML files found", file=sys.stderr)
         return 1

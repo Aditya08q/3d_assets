@@ -21,7 +21,7 @@ These are hard constraints. Any PR that violates them must be rejected.
 7. **CODEOWNERS protects sensitive paths.** See [`.github/CODEOWNERS`](.github/CODEOWNERS).
 8. **No AI access to credentials.** `.env*`, `secrets/`, `credentials.json`, `*.key`, `*.pem` are denied at the harness level — see [`.claude/settings.json`](.claude/settings.json) and [`SECURITY.md`](SECURITY.md).
 9. **Branch-per-feature; promote `dev` → `main`.** No direct commits to `main`. No direct commits to `dev`. See §6.
-10. **No secret ever ships to the browser.** Everything under `site/` is public the moment it deploys. Model keys, webhook URLs and form endpoints that need a secret live behind a server-side function, never in HTML/JS.
+10. **No secret ever ships to the browser.** Everything bundled from `app/` is public the moment it deploys. Model keys, webhook URLs and form endpoints that need a secret live behind a server-side function, never in HTML/JS.
 11. **Leads are personal data.** Names, emails and phone numbers collected by site forms are never committed, logged in plain text, or pasted into an AI prompt.
 
 Full reasoning: [`SECURITY.md`](SECURITY.md) and [`AI-GUIDELINES.md`](AI-GUIDELINES.md). DevSecOps blueprint: [`SECURITY_CICD_FRAMEWORK.md`](SECURITY_CICD_FRAMEWORK.md).
@@ -50,22 +50,27 @@ Full reasoning: [`SECURITY.md`](SECURITY.md) and [`AI-GUIDELINES.md`](AI-GUIDELI
 │   ├── pull_request_template.md
 │   ├── dependabot.yml          ← GitHub Actions updates, grouped, into dev
 │   └── workflows/
-│       ├── ci.yml              ← tests + site policy + load-bearing XSS guard
-│       ├── security.yml        ← gitleaks, semgrep, bandit, ruff, CDN SRI verify
+│       ├── ci.yml              ← Python policy tests + load-bearing XSS guard; Node build + built-site tests
+│       ├── security.yml        ← gitleaks, semgrep, bandit, ruff, eslint-security, npm audit + signatures
 │       ├── forbidden-files-guard.yml
 │       ├── gitignore-guard.yml
 │       └── dast-zap.yml        ← ZAP baseline vs staging (manual until P1)
 ├── docs/
 │   └── site.md                 ← the website component: structure, features, deploy headers
 ├── scripts/
-│   ├── check_site.py           ← site SAST policy (SRI, XSS sinks, eval, client-side keys)
-│   ├── verify_sri.py           ← re-hash CDN scripts against pinned SRI
+│   ├── check_site.py           ← site SAST policy (no external origins, XSS taint, eval, client-side keys)
 │   ├── gitleaks-precommit.sh
 │   └── check-forbidden-files.sh
 ├── tests/
 │   └── test_site_policy.py     ← security-invariant tests (stdlib unittest)
-└── site/
-    └── index.html              ← the single-file website
+└── app/                        ← the website (Vite, npm)
+    ├── index.html              ← page markup
+    ├── src/                    ← main.js (entry), vendor.js (libs → globals), fonts.js, site.js (behaviour), styles.css
+    ├── tests/build.test.js     ← built-site security invariants (CSP, no inline/3rd-party, lockfile)
+    ├── vite.config.js          ← build + CSP injection
+    ├── eslint.security.config.mjs
+    ├── package.json / package-lock.json
+    └── .npmrc                  ← ignore-scripts, save-exact
 ```
 
 ---
@@ -101,6 +106,7 @@ The PR description must include a "Governance touched?" line answering **yes** o
 | Date | Change | PR / commit |
 |---|---|---|
 | 2026-12-21 | **Initial governance + security scaffold.** Repo created on the owner's Desktop as `mark-website` with the single-file site under `site/`. Adopts the owner's marketing-workspace governance, security and AI-guidelines model adapted to a static site, plus `SECURITY_CICD_FRAMEWORK.md`. Security posture: (1) all four CDN scripts (three.js r128, GSAP 3.12.2 + ScrollTrigger, Lenis 1.1.13) pinned with **SRI sha384 + crossorigin + no-referrer**; `meta referrer` set to `strict-origin-when-cross-origin`; (2) `scripts/check_site.py` encodes the site SAST policy (CDN allow-list + SRI, no `eval`/`new Function`/`document.write`, untrusted values reach HTML sinks only through `esc()`, no model keys client-side) with a load-bearing CI test `test_user_input_never_reaches_html_unescaped`; (3) `scripts/verify_sri.py` re-hashes CDN scripts on every PR and weekly; (4) CI: `ci.yml`, `security.yml` (gitleaks history, semgrep, bandit, ruff, SRI verify), `forbidden-files-guard.yml`, `gitignore-guard.yml`, manual `dast-zap.yml`; **every** action (first- and third-party) pinned to a full commit SHA; Dependabot (Actions only) groups updates into `dev` with a 7-day cooldown; (5) `.claude/settings.json` denies AI reads of credential files and AI edits of `.gitignore`/its own settings; (6) fail-closed pre-commit (gitleaks, forbidden files, site policy). Zero runtime dependencies. | this commit |
+| 2026-12-21 | **Move the site onto the framework's Node path** (`feat/node-vite-app`). The single HTML file becomes a Vite project in `app/`: markup in `index.html`, CSS and JS split into `src/`, behaviour moved verbatim. Libraries (three 0.128.0 = r128, gsap 3.12.2, lenis 1.1.13) now come from locked npm packages and fonts are self-hosted (`@fontsource`), so the built page loads **nothing** from another origin; Google Fonts and both CDNs are gone (`site/` and `scripts/verify_sri.py` removed; R1/R2 allow-lists emptied). Build injects a strict CSP (`script-src 'self'`, no inline/eval). New gates: `ci.yml` node job (`npm ci` → build → `node --test` built-site invariants), `security.yml` eslint-security (`--no-inline-config`, one documented file-scoped exception for legacy `site.js`) and npm audit + signature verification; Dependabot gains npm (three held at r128); `.npmrc` `ignore-scripts=true`; CODEOWNERS covers app config + lockfile. **Owner follow-up (AI harness-denied on `.gitignore`):** add `dist/` to `.gitignore`. | PR into `dev` |
 
 ---
 
@@ -130,7 +136,7 @@ chore/*   ← non-feature work (docs, deps, CI, config).
 ### What counts as "major" — i.e. requires a branch
 
 - A new page, section, interactive tool, or server-side function.
-- A new third-party origin, a CDN library bump, or a security policy change.
+- A new third-party origin, a new npm dependency, a major-version bump, or a security policy change.
 - Anything touching `GOVERNANCE.md`, `SECURITY.md`, `AI-GUIDELINES.md`, `.github/`, `.claude/`, `scripts/`, `tests/`.
 
 ### What MAY skip the feature branch (still cannot skip `dev`)
