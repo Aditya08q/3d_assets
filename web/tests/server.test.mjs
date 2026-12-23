@@ -3,7 +3,8 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -76,8 +77,20 @@ test('the whole site is rendered by React from components (all sections present)
   }
 });
 
-test('only the legacy module may opt out of type checking', () => {
-  // Belt and braces for the eslint ban-ts-comment rule.
-  const studio = readFileSync(`${root}lib/studio.ts`, 'utf8');
-  assert.match(studio.split('\n')[0], /^\/\/ @ts-nocheck/);
+test('no source file opts out of type checking or writes HTML strings', () => {
+  // Belt and braces for the eslint rules: the legacy script is fully ported.
+  const files = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (e.isDirectory()) walk(join(dir, e.name));
+      else if (/\.tsx?$/.test(e.name)) files.push(join(dir, e.name));
+    }
+  };
+  for (const d of ['app', 'components', 'lib']) walk(join(root, d));
+  assert.ok(files.length > 20, 'expected the app sources');
+  for (const f of files) {
+    const src = readFileSync(f, 'utf8');
+    assert.doesNotMatch(src, /@ts-(nocheck|ignore)/, `${f} opts out of type checking`);
+    assert.doesNotMatch(src, /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML\(|dangerouslySetInnerHTML/, `${f} writes HTML strings`);
+  }
 });

@@ -1,4 +1,8 @@
 // Generated from the original single-file markup; edit freely.
+import { SkylineContent } from '@/components/art/Scenes';
+import { HERO } from '@/lib/content/hero';
+import { Letters } from '@/components/Split';
+
 export default function Hero() {
   return (
     <header className="hero vh" id="top" data-cur="Click">
@@ -10,23 +14,35 @@ export default function Hero() {
         viewBox="0 0 1440 220"
         preserveAspectRatio="none"
         aria-hidden="true"
-      ></svg>{' '}
+      >
+        <SkylineContent />
+      </svg>{' '}
       <div className="hud" id="hud">
         <b id="hudt">{'Mark studio'}</b>
         <span id="hudd">{'1,800 drones in formation'}</span>
-        <div className="dots" id="hdots"></div>
+        <div className="dots" id="hdots">
+          {HERO.map((_, i) => (
+            <i key={i}></i>
+          ))}
+        </div>
       </div>{' '}
       <div className="in">
         {' '}
         <h1 id="h1">
           <span className="ln">
-            <span>{'We build'}</span>
+            <span>
+              <Letters text={'We build'} />
+            </span>
           </span>
           <span className="ln">
-            <span>{'what gets'}</span>
+            <span>
+              <Letters text={'what gets'} />
+            </span>
           </span>
           <span className="ln">
-            <span>{'noticed.'}</span>
+            <span>
+              <Letters text={'noticed.'} />
+            </span>
           </span>
         </h1>{' '}
         <div className="row">

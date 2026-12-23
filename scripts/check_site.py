@@ -19,6 +19,10 @@ web/proxy.ts — not node_modules or .next.
       only called with esc(...) or a plain string literal as their html arg.
   R6  The escape helper `esc` exists and escapes all five HTML metacharacters.
   R7  No model/API credentials in client code (keys belong behind a backend).
+  R8  The app's TypeScript writes no HTML strings at all: no innerHTML /
+      outerHTML assignment, insertAdjacentHTML or createContextualFragment.
+      React renders markup; behaviour code builds elements and sets
+      textContent (web/lib/studio/dom.ts). R4-R6 remain for any HTML fixture.
 
 Usage:  python3 scripts/check_site.py [path ...]    (default: the web/ app sources)
 Exit 0 = clean, 1 = violations (printed as file:line: rule: message).
@@ -62,6 +66,8 @@ DANGEROUS = [
     (re.compile(r"\bdangerouslySetInnerHTML\b"), "dangerouslySetInnerHTML"),
     (re.compile(r"""href\s*=\s*['"]\s*javascript:""", re.I), "javascript: URL"),
 ]
+
+HTML_SINK = re.compile(r"\.(innerHTML|outerHTML)\s*\+?=(?!=)|\.(insertAdjacentHTML|createContextualFragment)\s*\(")
 
 SECRETS = [
     (re.compile(r"sk-ant-[A-Za-z0-9_-]{10,}"), "Anthropic API key"),
@@ -252,6 +258,12 @@ def check_html(path: pathlib.Path) -> list[Violation]:
     for rx, name in SECRETS:
         for m in rx.finditer(html):
             v.append(Violation(rel, _line_of(html, m.start()), "R7", f"possible {name} in client code"))
+
+    # R8 — no HTML sinks at all in the app's TypeScript
+    if path.suffix in {".ts", ".tsx"}:
+        for m in HTML_SINK.finditer(html):
+            v.append(Violation(rel, _line_of(html, m.start()), "R8",
+                               f"HTML sink {m.group(0).strip('.( =')}: render with React or build elements and set textContent"))
 
     esc_ok = False
     for off, js in _scripts(html):
