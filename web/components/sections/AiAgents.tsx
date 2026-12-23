@@ -1,9 +1,35 @@
 // Generated from the original single-file markup; edit freely.
+import { Crumb, NextService } from '@/components/ServiceNav';
+import { FlowContent } from '@/components/art/Scenes';
+import { BOTS } from '@/lib/content/bots';
+
+const FEATURES = [
+  ['c', 'Trained on your catalogue and policies', 'Answers stay on-brand and accurate.'],
+  ['b', 'Takes real actions', 'Books slots, updates orders and logs leads in your CRM.'],
+  ['k', 'Hands off cleanly', 'Routes tricky chats to your team with the full context.'],
+] as const;
+
+function FeatureIcon({ k }: { k: 'c' | 'b' | 'k' }) {
+  return (
+    <svg viewBox="0 0 24 24">
+      {k === 'c' && <path d="M4 5h16v11H8l-4 4z" />}
+      {k === 'b' && <path d="M5 12l4 4L19 6" />}
+      {k === 'k' && (
+        <>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 3" />
+        </>
+      )}
+    </svg>
+  );
+}
+
 export default function AiAgents() {
   return (
     <section className="band pillar vs" id="ai" hidden>
       {' '}
       <div className="wrap">
+        <Crumb id="ai" />
         {' '}
         <div className="ph rv">
           {' '}
@@ -51,7 +77,13 @@ export default function AiAgents() {
                 {'Live AI'}
               </span>
             </div>{' '}
-            <div className="presets" id="presets"></div>{' '}
+            <div className="presets" id="presets">
+              {(Object.entries(BOTS) as [string, { label: string }][]).map(([k, b]) => (
+                <button key={k} type="button" data-k={k} className={k === 'shop' ? 'on' : ''}>
+                  {b.label}
+                </button>
+              ))}
+            </div>{' '}
             <div className="msgs" id="msgs" aria-live="polite" data-lenis-prevent=""></div>{' '}
             <form className="chat-in" id="chatf">
               <input
@@ -81,8 +113,20 @@ export default function AiAgents() {
               id="flow"
               viewBox="0 0 420 260"
               aria-label="Diagram: customer message flows to the agent, which updates CRM, calendar and WhatsApp"
-            ></svg>{' '}
-            <div className="feat" id="aifeat"></div>{' '}
+            >
+              <FlowContent />
+            </svg>{' '}
+            <div className="feat" id="aifeat">
+              {FEATURES.map(([i, b, s]) => (
+                <div key={i}>
+                  <FeatureIcon k={i} />
+                  <p>
+                    <b>{b}</b>
+                    <span>{s}</span>
+                  </p>
+                </div>
+              ))}
+            </div>{' '}
             <div className="logos">
               <span>{'WhatsApp'}</span>
               <span>{'Shopify'}</span>
@@ -94,6 +138,7 @@ export default function AiAgents() {
             </div>{' '}
           </div>{' '}
         </div>{' '}
+        <NextService id="ai" />
       </div>{' '}
     </section>
   );
