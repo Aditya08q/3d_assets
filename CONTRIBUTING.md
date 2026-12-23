@@ -10,9 +10,9 @@ Please skim [`GOVERNANCE.md`](GOVERNANCE.md) (the rules), [`SECURITY.md`](SECURI
 
 Everything here needs no secrets:
 
-- Copy and markup in `app/index.html`, styles in `app/src/styles.css`, behaviour in `app/src/site.js`.
+- Page sections as React components in `web/components/sections/*.tsx`, page composition in `web/app/page.tsx`, styles in `web/app/globals.css`. Site behaviour lives in `web/lib/studio.ts` (legacy, being ported into components; don't add new code there).
 - The interactive tools on the site (chat demo, drone-show planner, billboard map, 3D-print quote).
-- The security tooling in `scripts/` and `tests/` (Python standard library) and `app/tests/` (Node's built-in test runner).
+- The security tooling in `scripts/` and `tests/` (Python standard library) and `web/tests/` (Node's built-in test runner).
 - Docs under `docs/`.
 
 ## 2. What is deliberately NOT in the repo
@@ -38,13 +38,14 @@ cd <repo>
 brew install gitleaks pre-commit      # or: pip install pre-commit
 pre-commit install
 
-# 3. Install and run the site (Node 22+)
-cd app
+# 3. Install and run the site (Node 22.18+)
+cd web
 npm ci                                # lockfile-exact; .npmrc disables install scripts
-npm run dev                           # http://localhost:5173
+npm run dev                           # http://localhost:3000
 
 # 4. Run the security baseline (no credentials needed)
-npm run build && npm test             # built-site invariants: CSP, no inline/3rd-party, lockfile
+npm run typecheck                     # strict TypeScript
+npm run build && npm test             # CSP, headers, per-request nonce, no 3rd-party origins
 npm run lint:security                 # eslint-security, --no-inline-config
 npm audit --audit-level=high
 cd ..
@@ -66,18 +67,18 @@ your fork → feature branch → PR against `dev`
 
 ## 6. Security do's and don'ts
 
-**Never** commit `.env` or any real token, `*.key` / `*.pem`, or lead PII. **Never** put an API key or a secret-bearing URL in `app/`: everything it bundles is public on deploy.
+**Never** commit `.env` or any real token, `*.key` / `*.pem`, or lead PII. **Never** put an API key or a secret-bearing URL in `web/` client code: everything sent to the browser is public. Secrets belong only in server-only code (route handlers, server actions) and `.env`.
 
 When you render anything a visitor typed, uploaded or that came from a model, use `textContent`, or wrap it in `esc(...)` if it must be HTML. `scripts/check_site.py` will fail the build otherwise.
 
-Need a library? Add it with `npm install --save-exact <pkg>` and say why in the PR; the lockfile change is owner-reviewed. Never add a `<script src="https://…">` or a remote stylesheet/font: the build is first-party only and the CSP will block it. Don't write `eslint-disable` comments: the security lint runs with `--no-inline-config`.
+Need a library? Add it with `npm install --save-exact <pkg>` and say why in the PR; the lockfile change is owner-reviewed. Never load a script, stylesheet or font from another origin: the site is first-party only and the CSP will block it. Never use `dangerouslySetInnerHTML`, `@ts-ignore` or `@ts-nocheck`, and don't write `eslint-disable` comments: the security lint bans them and runs with `--no-inline-config`.
 
 If you think you've committed a secret, **stop and tell the owner immediately** so it can be rotated (see [`SECURITY.md`](SECURITY.md) §3).
 
 ## 7. PR checklist
 
 - [ ] No secrets, tokens, lead data, or PII in the diff.
-- [ ] `npm run build && npm test`, `npm run lint:security`, `python3 -m unittest discover -s tests` and `python3 scripts/check_site.py` all pass.
+- [ ] `npm run typecheck`, `npm run build && npm test`, `npm run lint:security`, `python3 -m unittest discover -s tests` and `python3 scripts/check_site.py` all pass.
 - [ ] `pre-commit run --all-files` is clean.
 - [ ] Tested on a phone-sized viewport and with reduced motion.
 - [ ] AI-generated copy or code was reviewed by a human.

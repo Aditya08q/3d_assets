@@ -37,25 +37,30 @@ jobs:
           python -m unittest -v tests.test_site_policy.SitePolicyTests.test_user_input_never_reaches_html_unescaped
 
   node:
-    name: build + test (Node, app/)
+    name: typecheck + build + test (Next.js, web/)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:
-        working-directory: app
+        working-directory: web
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "22"
+          node-version: "24"
           cache: npm
-          cache-dependency-path: app/package-lock.json
-      # Lockfile-exact install; app/.npmrc sets ignore-scripts=true so no
+          cache-dependency-path: web/package-lock.json
+      # Lockfile-exact install; web/.npmrc sets ignore-scripts=true so no
       # dependency install script ever runs in CI.
       - run: npm ci
+      - run: npm run typecheck
       - run: npm run build
-      # Built-site invariants: CSP present with script-src 'self', no inline
-      # scripts, no third-party origins, lockfile https + sha512 only.
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+      # CSP unit tests + production-server checks: security headers, fresh
+      # per-request nonce on every script, no third-party origins.
       - run: npm test
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"

@@ -49,7 +49,7 @@ class SitePolicyTests(unittest.TestCase):
     def test_user_input_never_reaches_html_unescaped(self):
         # 1) the real site passes R4/R5
         sources = check_site.default_paths()
-        self.assertTrue(any(p.name == "site.js" for p in sources), "site.js not scanned")
+        self.assertTrue(any(p.name == "studio.ts" for p in sources), "lib/studio.ts not scanned")
         for p in sources:
             bad = [v for v in check_site.check_html(p) if v.rule in {"R4", "R5", "R6"}]
             self.assertEqual(bad, [], "\n".join(map(str, bad)))
@@ -90,6 +90,7 @@ class SitePolicyTests(unittest.TestCase):
             with self.subTest(snippet=snippet):
                 self.assertIn("R3", rules(run(snippet)))
         self.assertIn("R3", rules(run("", head='<a href="javascript:alert(1)">x</a>')))
+        self.assertIn("R3", rules(run("const x = <div dangerouslySetInnerHTML={{ __html: h }} />;")))
 
     def test_no_third_party_scripts_or_styles(self):
         # Libraries are bundled from npm; any external origin is rejected, even a
