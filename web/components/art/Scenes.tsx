@@ -135,7 +135,7 @@ export function FlowContent() {
   const nodes: [number, number, string][] = [
     [60, 130, 'Customer'],
     [210, 130, 'Agent'],
-    [360, 50, 'CRM'],
+    [360, 50, 'Your data'],
     [360, 130, 'Calendar'],
     [360, 210, 'WhatsApp'],
   ];
@@ -163,7 +163,7 @@ export function FlowContent() {
       })}
       {nodes.map(([x, y, l], i) => (
         <Fragment key={`n${i}`}>
-          <rect x={x - 30} y={y - 22} width="60" height="44" rx="12" fill={i === 1 ? '#ff4d2e' : '#1b1b1f'} stroke={i === 1 ? '#ff4d2e' : '#34343b'} />
+          <rect className="fnode" id={`fn${i}`} x={x - 30} y={y - 22} width="60" height="44" rx="12" fill={i === 1 ? '#ff4d2e' : '#1b1b1f'} stroke={i === 1 ? '#ff4d2e' : '#34343b'} />
           <text x={x} y={y + 40} fontSize="12" fill="#a19b91" textAnchor="middle" fontFamily="Manrope,sans-serif">
             {l}
           </text>

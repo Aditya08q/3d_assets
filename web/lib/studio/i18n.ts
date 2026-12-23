@@ -28,14 +28,13 @@ function one(k: string): string | null {
 function tr(t: string): string | null {
   const k = t.trim().replace(/\s+/g, ' ');
   if (!k) return null;
-  const hit = one(k);
-  if (hit) return hit;
+  if (HI[k]) return HI[k];
   if (k.includes(' · ')) {
     const P = k.split(' · ');
     const o = P.map((x) => one(x) || x);
     if (o.some((x, i) => x !== P[i])) return o.join(' · ');
   }
-  return null;
+  return one(k);
 }
 
 export function initI18n(): void {
@@ -45,7 +44,7 @@ export function initI18n(): void {
   let on = false;
   const skip = (n: Text): boolean => {
     const e = n.parentElement;
-    return !e || !!e.closest('script,style,#msgs,#statement,#h1,#lang,textarea,.uad');
+    return !e || !!e.closest('script,style,#msgs,#sugs,#aglog,#statement,#h1,#lang,textarea,.uad');
   };
   const doNode = (n: Text): void => {
     if (skip(n)) return;

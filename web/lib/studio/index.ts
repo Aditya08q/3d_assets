@@ -87,7 +87,6 @@ export function initStudio(): void {
   initBillboards();
   const printer = initPrinter();
   initAdPreview();
-  printer.configure();
   initQuote((id) => void route(id));
   initPhoneTilt(hero.scene);
   initI18n();
@@ -108,7 +107,7 @@ export function initStudio(): void {
     cursor(t);
     hero.scene.frame(t);
     sky.swarm.frame(t);
-    printer.viewer.frame(t);
+    printer.frame(t);
     requestAnimationFrame(loop);
   };
   const boot = (): void => {

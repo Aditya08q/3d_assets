@@ -28,7 +28,7 @@ web/
 │   └── studio/             behaviour modules (see §3)
 ├── proxy.ts                per-request CSP nonce
 ├── next.config.ts          security headers
-└── tests/                  csp.test.mjs, server.test.mjs
+└── tests/                  bots, csp, printing and server *.test.mjs
 ```
 
 ```bash
@@ -48,10 +48,10 @@ npm test                        # after build: CSP + headers + nonce + no third-
 | `story` | `Story` | Scroll story: the swarm re-forms into each service |
 | `bento` | `Bento` | Animated bento grid |
 | `services` | `Services` | Hover list with floating previews |
-| `ai` | `AiAgents` | Chat demo with four personas, features, flow diagram |
+| `ai` | `AiAgents` | Chat demo with four personas and suggested questions, "Watch it work" action log on the flow diagram, features |
 | `drones` | `DroneShows` | Tiers, timeline, 3-step show planner |
 | `billboards` | `Billboards` | India map of sites with week picker, formats, try-your-ad mock-up |
-| `print` | `Printing3D` | STL/OBJ upload, live layer-by-layer preview, instant quote |
+| `print` | `Printing3D` | STL/OBJ upload with file units, live layer-by-layer preview, six-step order (`PrintConfigurator`: part, material, quality, finish, order, review) with instant price, sent to the contact form |
 | `quote` | `QuoteBuilder` | Quote builder per service |
 | `process` | `Process` | Process steps and FAQ |
 | `contact` | `Contact` | Contact form |
@@ -68,9 +68,11 @@ After hydration `StudioRuntime` calls `initStudio()` from `lib/studio/index.ts` 
 |---|---|
 | `hero3d.ts` | WebGL swarm + quadcopter, formation carousel |
 | `swarm.ts`, `shapes.ts`, `drones.ts` | 2D drone sky, formation shapes, 3-step show planner |
+| `brief.ts` | Fills the contact form from the chat demo or a print quote |
 | `chat.ts` | Chat demo (scripted personas; live replies only inside a Claude artifact host) |
 | `billboards.ts` | Ad rotation, week planner, India map, try-your-ad preview |
-| `printer.ts` | STL/OBJ parsing, layer-by-layer viewer, instant quote |
+| `printer.ts` | 3D-print order form: one `Spec` object, redrawn on every change (rules, prices and spec sheet live in `lib/content/printing.ts`) |
+| `printViewer.ts` | STL/OBJ parsing, sample parts, layer-by-layer viewer |
 | `quote.ts` | Quote builder |
 | `i18n.ts` | English/Hindi toggle |
 | `router.ts`, `scroll.ts`, `menu.ts`, `story.ts`, `choreo.ts`, `pointer.ts`, `sound.ts`, `loader.ts` | Service pages and curtain, smooth scroll, menu and dusk, scroll story, GSAP choreography, cursor/magnetic effects, sound, loader |
@@ -119,7 +121,7 @@ Because nonces need per-request rendering, the page is dynamic: host it on Verce
 ## 7. Checks that guard this component
 
 - `npm run typecheck`: strict TypeScript.
-- `npm test`: `csp.test.mjs` (policy cannot be loosened) and `server.test.mjs` (starts the production server; checks headers, fresh nonce on every script, no third-party origins, all sections rendered).
+- `npm test`: `bots.test.mjs` (every suggested chat question has an answer), `printing.test.mjs` (order rules, prices, spec sheet), `csp.test.mjs` (policy cannot be loosened) and `server.test.mjs` (starts the production server; checks headers, fresh nonce on every script, no third-party origins, all sections rendered).
 - `npm run lint:security`: eslint-security + no-unsanitized for TS/TSX, `--no-inline-config --max-warnings=0`; bans `dangerouslySetInnerHTML`, HTML sinks (`innerHTML`, `insertAdjacentHTML`, …) and `@ts-ignore`/`@ts-nocheck`, with no file exceptions.
 - `npm audit --audit-level=high`, `npm audit signatures`.
 - `scripts/check_site.py` + `tests/test_site_policy.py`: XSS rules over `web/` sources (R8: no HTML sinks in TypeScript); `test_user_input_never_reaches_html_unescaped` is load-bearing.

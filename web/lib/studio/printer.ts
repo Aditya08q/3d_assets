@@ -1,435 +1,418 @@
-// 3D printing: the WebGL print preview (layer-by-layer reveal with a nozzle),
-// STL/OBJ parsing for an instant quote, and the material/colour/model configurator.
-// Uploaded files are parsed locally in the browser and never sent anywhere.
-import * as THREE from 'three';
+// 3D printing configurator: one Spec object holds every choice, the markup names
+// the field each control sets (data-g / data-v buttons, data-f inputs), and
+// render() draws the whole panel from the Spec. Prices, warnings and the spec
+// sheet come from the pure rules in lib/content/printing.
 import { gsap } from 'gsap';
-import { MATS, MODELS, PCOL, type SampleModel } from '@/lib/content/printing';
-import { byId, children, closestFrom, h, input, setKids } from './dom';
-import { DPR, RM } from './env';
+import {
+  BREAKS, FINISHES, LAYERS, MATS, MAX_QTY, PCOL, PRESETS, START, UNITS,
+  canPrint, finishOk, isPainted, matOf, price, settle, sheet, warnings,
+  type SampleModel, type Spec,
+} from '@/lib/content/printing';
+import { openBrief } from './brief';
+import { byId, children, closestFrom, h, input, qsa, setKids } from './dom';
+import { RM } from './env';
+import { buildViewer, parse, sampleGeometry, volBB, type Model, type Viewer } from './printViewer';
+import { glide } from './scroll';
 import { SND } from './sound';
 
-type Model = { name: string; vol: number; bb: number[] };
-
-interface Viewer {
-  load(P: ArrayLike<number>, name: string, NR?: ArrayLike<number>): void;
-  color(c: string): void;
-  finish(i: number): void;
-  replay(): void;
-  frame(t: number): void;
-}
-
 const inr = (n: number): string => '₹' + Math.round(n).toLocaleString('en-IN');
+const STEPS = ['Part', 'Material', 'Quality', 'Finish', 'Order', 'Review'];
+const LAST = STEPS.length - 1;
+const PAINT = FINISHES.find((f) => f[0] === 'paint') ?? FINISHES[0];
+const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
-/** Volume (signed tetrahedra) and bounding-box size of a triangle soup. */
-function volBB(P: ArrayLike<number>): { vol: number; bb: number[] } {
-  let vol = 0;
-  const mn = [1e9, 1e9, 1e9];
-  const mx = [-1e9, -1e9, -1e9];
-  for (let i = 0; i + 8 < P.length; i += 9) {
-    const a = [P[i], P[i + 1], P[i + 2]];
-    const b = [P[i + 3], P[i + 4], P[i + 5]];
-    const c = [P[i + 6], P[i + 7], P[i + 8]];
-    vol += (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0]) + a[2] * (b[0] * c[1] - b[1] * c[0])) / 6;
-    for (const p of [a, b, c])
-      p.forEach((v, k) => {
-        mn[k] = Math.min(mn[k], v);
-        mx[k] = Math.max(mx[k], v);
-      });
-  }
-  return { vol: Math.abs(vol), bb: mx.map((v, i) => v - mn[i]) };
+/** One option of a button group is active: mark it for the eye and for screen readers. */
+function pick(group: Element, on: (b: HTMLElement) => boolean): void {
+  children(group).forEach((b) => {
+    b.classList.toggle('on', on(b));
+    b.setAttribute('aria-pressed', String(on(b)));
+  });
 }
+const setText = (id: string, t: string): void => {
+  const el = byId(id);
+  if (el.textContent !== t) el.textContent = t;
+};
 
-/** Triangle vertices from a binary/ASCII STL or an OBJ file. */
-export function parse(name: string, buf: ArrayBuffer): number[] {
-  const P: number[] = [];
-  if (/\.stl$/i.test(name)) {
-    const dv = new DataView(buf);
-    const n = buf.byteLength >= 84 ? dv.getUint32(80, true) : 0;
-    if (buf.byteLength === 84 + n * 50) {
-      for (let i = 0; i < n; i++) {
-        const o = 84 + i * 50 + 12;
-        for (let k = 0; k < 9; k++) P.push(dv.getFloat32(o + k * 4, true));
-      }
-    } else {
-      for (const m of new TextDecoder().decode(buf).matchAll(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g)) P.push(+m[1], +m[2], +m[3]);
-      P.length -= P.length % 9;
-    }
-  } else {
-    const V: number[][] = [];
-    for (const l of new TextDecoder().decode(buf).split('\n')) {
-      const p = l.trim().split(/\s+/);
-      if (p[0] === 'v') V.push([+p[1], +p[2], +p[3]]);
-      else if (p[0] === 'f') {
-        const ix = p.slice(1).map((s) => {
-          const i = parseInt(s);
-          return i < 0 ? V.length + i : i - 1;
-        });
-        for (let i = 1; i + 1 < ix.length; i++) if (V[ix[0]] && V[ix[i]] && V[ix[i + 1]]) P.push(...V[ix[0]], ...V[ix[i]], ...V[ix[i + 1]]);
-      }
-    }
-  }
-  return P;
-}
-
-export function initPrinter(): { viewer: Viewer; configure(): void } {
-  let mi = 0;
+export function initPrinter(): Viewer {
+  const s: Spec = { ...START };
+  let step = 0;
+  let scale = 1;
+  let unit = 0;
+  let uploaded = false;
   let model: Model = { name: 'Sample part', vol: 59218, bb: [80, 80, 20] };
-
-  function quote(): void {
-    const m = MATS[mi];
-    const inf = +input('inf').value;
-    const q = Math.max(1, Math.min(500, +input('qty').value || 1));
-    const fin = [0, 180, 450][+byId<HTMLSelectElement>('fin').value];
-    byId('infv').textContent = inf + '%';
-    const sc = (+input('scl').value || 100) / 100;
-    const lq = +input('lq').value;
-    const cm3 = (model.vol * sc * sc * sc) / 1000;
-    const eff = cm3 * (0.3 + (0.7 * inf) / 100);
-    const unit = eff * m[1] * [0.8, 1, 1.45][lq] + 150 + fin;
-    const disc = q >= 50 ? 0.8 : q >= 10 ? 0.9 : 1;
-    const tot = unit * q * disc;
-    const days = Math.ceil(2 + ((eff * q) / 400) * [0.7, 1, 1.8][lq]) + (fin ? 1 : 0);
-    byId('sclv').textContent = Math.round(sc * 100) + '%';
-    setKids(byId('vmeta'), h('b', null, model.name), `${model.bb.map((v) => (v * sc).toFixed(0)).join(' × ')} mm · ${cm3.toFixed(1)} cm³`);
-    setKids(
-      byId('qlines'),
-      h('span', null, `${inr(unit)} per part · ${m[0]} at ${inf}% infill`),
-      h('span', null, `${q} part${q > 1 ? 's' : ''}${disc < 1 ? ` · ${Math.round((1 - disc) * 100)}% volume discount` : ''}`),
-      h('span', null, `Ready in about ${days} working day${days > 1 ? 's' : ''}`),
-    );
-    const qtot = byId('qtot');
-    const from = +(qtot.dataset.v || 0);
-    qtot.dataset.v = String(tot);
-    if (!RM) {
-      const o = { v: from };
-      gsap.to(o, { v: tot, duration: 0.6, ease: 'power2.out', onUpdate: () => {
-          qtot.textContent = inr(o.v);
-        } });
-    } else qtot.textContent = inr(tot);
-  }
+  const box = byId('pquote');
+  const up = byId('upmsg');
+  const upl = input('upl');
+  const dims = [input('dx'), input('dy'), input('dz')];
 
   let v3: Viewer = {
     load(P, name) {
       model = { name, ...volBB(P) };
-      quote();
     },
-    color() {},
-    finish() {},
+    look() {},
     replay() {},
     frame() {},
   };
   try {
-    v3 = buildViewer((m) => (model = m), quote);
+    v3 = buildViewer((m) => (model = m));
   } catch (e) {
     console.warn(e);
   }
 
-  // ---- materials + quote inputs ----
-  const mats = byId('mats');
-  mats.addEventListener('click', (e) => {
-    const b = closestFrom(e, 'button');
-    if (!b) return;
-    mi = +(b.dataset.i ?? 0);
-    children(mats).forEach((x) => x.classList.toggle('on', x === b));
-    v3.color(MATS[mi][3]);
-    quote();
-  });
-  ['inf', 'qty', 'fin'].forEach((i) => byId(i).addEventListener('input', quote));
-  quote();
-  byId('replay').onclick = () => v3.replay();
+  // ---- draw everything from the spec ----
+  const mm = (): number[] => model.bb.map((v) => v * scale * UNITS[unit][1]);
+  const sizeText = (): string => mm().map((v) => (v < 10 ? v.toFixed(1) : v.toFixed(0))).join(' × ') + ' mm';
+  const cm3 = (): number => (model.vol * (scale * UNITS[unit][1]) ** 3) / 1000;
 
-  // ---- uploads ----
-  async function load(f: File | undefined): Promise<void> {
-    if (!f) return;
-    const meta = byId('vmeta');
-    if (f.size > 60e6) {
-      setKids(meta, h('b', null, 'File too large for the instant quote'), 'Send it with your brief instead');
+  function render(notes: string[] = []): void {
+    const mat = matOf(s.mat);
+    const idea = s.src === 'idea';
+    const p = price(s, cm3());
+    const painted = isPainted(s);
+
+    qsa('[data-g]', box).forEach((g) => pick(g, (b) => b.dataset.v === String(s[g.dataset.g as keyof Spec])));
+    qsa('[data-if]', box).forEach((e) => {
+      const on: Record<string, boolean> = {
+        idea, model: !idea, fdm: mat.kind === 'fdm', solid: mat.kind !== 'fdm', painted,
+        inserts: s.inserts > 0, text: s.textStyle !== 'none', many: s.qty > 1, deliver: s.ship === 'deliver', custom: s.colour === 'Custom',
+      };
+      e.hidden = !on[e.dataset.if ?? ''];
+    });
+
+    // Part
+    byId('pbox').classList.toggle('idea', idea);
+    const size = mm();
+    dims.forEach((d, i) => {
+      if (document.activeElement !== d) d.value = size[i].toFixed(size[i] < 10 ? 1 : 0);
+    });
+    if (document.activeElement !== byId('scl')) input('scl').value = String(clamp(scale * 100, 25, 300));
+    setText('sclv', Math.round(scale * 100) + '%');
+    const big = Math.max(...size);
+    const odd = big < 5 ? 'That is very small.' : big > 1000 ? 'That is over a metre long.' : '';
+    byId('sizemsg').hidden = !odd;
+    setText('sizemsg', odd && `${odd} ${uploaded ? 'Check the units in your file.' : 'Try a different size.'}`);
+    setKids(byId('vmeta'), h('b', null, model.name), `${sizeText()} · ${cm3().toFixed(1)} cm³`);
+
+    // Material and colour
+    setText('matgood', mat.good);
+    setText('matavoid', mat.avoid);
+    setText('matsoft', `About ${mat.soft} °C`);
+    (['strength', 'heat', 'flex', 'detail'] as const).forEach((k) => {
+      const r = byId('r-' + k);
+      r.setAttribute('aria-label', `${mat[k]} / 5`);
+      children(r).forEach((d, i) => d.classList.toggle('on', i < mat[k]));
+    });
+    const warn = warnings(s);
+    byId('usemsg').hidden = !warn.length;
+    setKids(
+      byId('usemsg'),
+      ...warn.flatMap((w) => {
+        const to = w.to && matOf(w.to);
+        return [h('span', null, w.text), to && h('button', { attrs: { type: 'button', 'data-to': to.id } }, h('span', null, 'Switch to'), ' ', h('span', null, to.name))];
+      }),
+    );
+    children(byId('pcol')).forEach((b) => {
+      const c = b.dataset.v ?? '';
+      if (c === 'Natural') b.style.background = mat.hex;
+      const printable = canPrint(mat, c);
+      b.hidden = !printable && !finishOk(PAINT, s.mat);
+      b.classList.toggle('paint', c !== 'Custom' && !painted && !printable && !b.hidden);
+    });
+    byId('dothint').hidden = !byId('pcol').querySelector('.paint');
+    setText('pcoln', s.colour === 'Custom' ? s.custom || 'Custom colour' : s.colour);
+
+    // Quality and finish
+    children(byId('layers')).forEach((b, i) => {
+      const v = LAYERS[mat.kind][i];
+      b.hidden = v === null;
+      const t = b.querySelector('em');
+      if (t && t.textContent !== `${v} mm`) t.textContent = `${v} mm`;
+    });
+    setText('infv', `${s.infill}%`);
+    children(byId('fins')).forEach((b, i) => (b.hidden = !finishOk(FINISHES[i], s.mat)));
+    if (notes.length) {
+      byId('pnote').hidden = false;
+      setKids(byId('pnote'), ...notes.map((n) => h('span', null, n)));
+    } else byId('pnote').hidden = true;
+
+    // Order
+    qsa<HTMLInputElement>('[data-n]', box).forEach((i) => {
+      const v = String(s[i.dataset.n as 'qty']);
+      if (document.activeElement !== i) i.value = v;
+      const [less, more] = [i.previousElementSibling, i.nextElementSibling] as HTMLButtonElement[];
+      less.disabled = +v <= +i.min;
+      more.disabled = +v >= +i.max;
+    });
+    pick(byId('brk'), (b) => p.off > 0 && BREAKS.find(([n]) => s.qty >= n)?.[0] === +(b.dataset.q ?? 0));
+    const soon = !!s.date && workdays(s.date) < p.days && !idea;
+    byId('datemsg').hidden = !soon;
+    setText('datemsg', soon ? (s.speed === 'fast' ? 'That date is sooner than this print usually takes. We will confirm if we can make it.' : 'That date is sooner than this print usually takes. Try Express.') : '');
+
+    // Review
+    setKids(
+      byId('psheet'),
+      ...sheet(s, { name: model.name, size: sizeText() }).map((g) =>
+        h(
+          'section',
+          null,
+          h('div', { className: 'shh' }, h('b', null, g.title), h('button', { attrs: { type: 'button', 'data-step': String(g.step), 'aria-label': `Edit: ${g.title}` } }, 'Edit')),
+          h('dl', null, ...g.rows.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))),
+        ),
+      ),
+    );
+    const row = (t: string, v: string): HTMLElement => h('div', null, h('dt', null, t), h('dd', null, v));
+    const sub = p.each * s.qty;
+    const extra = s.trial && s.qty > 1 ? p.each : 0;
+    const before = sub * (1 - p.off) + extra;
+    setKids(
+      byId('pbreak'),
+      ...p.rows.map(([t, v]) => row(t, inr(v))),
+      row('Price per part', inr(p.each)),
+      s.qty > 1 && row(`${s.qty} parts`, inr(sub)),
+      p.off > 0 && row(`${Math.round(p.off * 100)}% volume discount`, '−' + inr(sub * p.off)),
+      extra > 0 && row('Test piece first', inr(extra)),
+      s.speed === 'fast' && row('Express', inr(p.total - before)),
+      row('Total', inr(p.total)),
+    );
+    byId('pbreakd').hidden = idea;
+
+    // Steps and price bar
+    children(byId('psteps')).forEach((b, i) => {
+      b.classList.toggle('on', i === step);
+      if (i === step) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+    });
+    qsa('.pstep', box).forEach((e, i) => (e.hidden = i !== step));
+    byId('pback').hidden = step === 0;
+    byId('pbar').classList.toggle('last', step === LAST);
+    setText('pask', step === LAST ? 'Request this print' : 'Next');
+    byId('qlines').replaceChildren(
+      ...(idea
+        ? [h('span', null, 'We price it after reading your idea')]
+        : [h('span', null, `${inr(p.total / s.qty)} per part`, ' · ', `${s.qty} part${s.qty > 1 ? 's' : ''}`), h('span', null, `About ${p.days} working days`)]),
+    );
+    total(idea ? null : p.total);
+
+    const hex = s.colour === 'Custom' ? s.custom || mat.hex : s.colour === 'Natural' ? mat.hex : (PCOL.find(([n]) => n === s.colour)?.[1] ?? mat.hex);
+    const shine = painted ? { matte: 0.85, satin: 0.45, gloss: 0.12 }[s.sheen] : s.finish === 'vapour' || s.finish === 'polish' ? 0.1 : { fdm: 0.55, resin: 0.22, sls: 0.85 }[mat.kind];
+    v3.look({ colour: hex, rough: shine ?? 0.5, opacity: mat.id === 'clear' ? (s.finish === 'polish' ? 0.35 : 0.6) : 1 });
+  }
+
+  let tween: gsap.core.Tween | null = null;
+  function total(v: number | null): void {
+    const el = byId('qtot');
+    tween?.kill();
+    if (v === null) {
+      el.textContent = 'On request';
+      el.classList.add('txt');
       return;
     }
-    try {
-      const P = parse(f.name, await f.arrayBuffer());
-      if (P.length < 9) throw new Error('empty');
-      v3.load(P, f.name);
-    } catch {
-      setKids(meta, h('b', null, "Couldn't read that file"), 'Try a binary or ASCII STL, or an OBJ');
-    }
+    el.classList.remove('txt');
+    const o = { v: +(el.dataset.v || 0) };
+    el.dataset.v = String(v);
+    if (RM || Math.round(o.v) === Math.round(v)) el.textContent = inr(v);
+    else tween = gsap.to(o, { v, duration: 0.5, ease: 'power2.out', onUpdate: () => {
+        el.textContent = inr(o.v);
+      } });
   }
-  input('upl').addEventListener('change', (e) => void load(e.target instanceof HTMLInputElement ? e.target.files?.[0] : undefined));
-  const dz = byId('drop');
-  ['dragover', 'dragenter'].forEach((t) =>
-    dz.addEventListener(t, (e) => {
-      e.preventDefault();
-      dz.classList.add('over');
+
+  /** Change the spec, fix anything that can't be made, and redraw. */
+  function set(change: Partial<Spec>): void {
+    Object.assign(s, change);
+    render(settle(s));
+  }
+
+  // ---- controls ----
+  let ownColour = false; // the visitor picked a colour, so keep it when the material changes
+  box.addEventListener('click', (e) => {
+    const b = closestFrom<HTMLButtonElement>(e, 'button');
+    if (!b) return;
+    const g = b.closest<HTMLElement>('[data-g]')?.dataset.g as keyof Spec | undefined;
+    const v = b.dataset.v;
+    if (g && v !== undefined) {
+      if (g === 'product') {
+        const change: Partial<Spec> = { product: v, ...(v === 'other' ? {} : { fit: 'std', pack: 'std', sheen: 'matte' }), ...PRESETS[v] };
+        if (ownColour) delete change.colour;
+        else if (v !== 'other' && !change.colour) change.colour = change.mat === 'pla' ? 'Ivory' : 'Natural';
+        set(change);
+      } else if (g === 'mat') set({ mat: matOf(v as Spec['mat']).id, ...(ownColour ? {} : { colour: 'Natural' }) });
+      else if (g === 'colour') chooseColour(v);
+      else set({ [g]: v });
+      return;
+    }
+    const d = b.dataset;
+    if (d.to) set({ mat: matOf(d.to as Spec['mat']).id, ...(ownColour ? {} : { colour: 'Natural' }) });
+    else if (d.step) goTo(+d.step);
+    else if (d.q) set({ qty: +d.q });
+    else if (d.by) {
+      const i = b.parentElement?.querySelector<HTMLInputElement>('[data-n]');
+      if (i) set({ [i.dataset.n as string]: clamp(Math.round(+i.value || 0) + +d.by, +i.min, +i.max) });
+    }
+  });
+
+  function chooseColour(c: string): void {
+    // Colours the material can't be printed in are painted on instead.
+    const needsPaint = (c === 'Custom' || !canPrint(matOf(s.mat), c)) && !isPainted(s);
+    ownColour = c !== 'Natural';
+    if (c === 'Custom' && !s.custom) s.custom = input('chex').value;
+    const unpaint = c === 'Natural' && isPainted(s);
+    Object.assign(s, { colour: c, ...(needsPaint ? { finish: 'paint' } : unpaint ? { finish: 'raw' } : {}) });
+    settle(s);
+    render(needsPaint ? ['That colour is painted on, so the finish is now Painted.'] : unpaint ? ['Natural means no paint, so the finish is now as printed.'] : []);
+  }
+
+  box.addEventListener('input', (e) => {
+    const i = e.target;
+    if (!(i instanceof HTMLInputElement || i instanceof HTMLTextAreaElement)) return;
+    const f = i.dataset.f as keyof Spec | undefined;
+    if (f) set({ [f]: i instanceof HTMLInputElement && i.type === 'checkbox' ? i.checked : i.type === 'range' ? +i.value : i.value });
+    else if (i.dataset.n) set({ [i.dataset.n]: clamp(Math.round(+i.value) || +(i as HTMLInputElement).min, +(i as HTMLInputElement).min, +(i as HTMLInputElement).max) });
+    else if (i.id === 'scl') {
+      scale = +i.value / 100;
+      render();
+    }
+  });
+  // Typing one dimension scales the other two with it, so the part keeps its shape.
+  dims.forEach((d, k) =>
+    d.addEventListener('input', () => {
+      const raw = model.bb[k] * UNITS[unit][1];
+      if (+d.value > 0 && raw > 0) {
+        scale = clamp(+d.value, 0.5, 5000) / raw;
+        render();
+      }
     }),
   );
-  ['dragleave', 'drop'].forEach((t) => dz.addEventListener(t, () => dz.classList.remove('over')));
-  dz.addEventListener('drop', (e) => {
-    e.preventDefault();
-    void load(e.dataTransfer?.files[0]);
+  box.addEventListener('focusout', (e) => {
+    // Tidy a half-typed number once the visitor leaves the field.
+    if (e.target instanceof HTMLInputElement && e.target.type === 'number') setTimeout(() => render(), 0);
   });
-
-  return { viewer: v3, configure: () => configurator(v3, () => mi, quote) };
-}
-
-/** Colour swatches, finish per material, print scale/quality and sample models. */
-function configurator(v3: Viewer, mi: () => number, quote: () => void): void {
-  let picked = false;
-  const pcol = byId('pcol');
-  const onColour = (): void => {
-    const i = children(pcol).findIndex((x) => x.classList.contains('on'));
-    v3.color(PCOL[i][1]);
-  };
-  const setCol = (i: number): void => {
-    children(pcol).forEach((x, j) => x.classList.toggle('on', j === i));
-    byId('pcoln').textContent = PCOL[i][0];
-    v3.color(PCOL[i][1]);
-  };
-  pcol.addEventListener('click', (e) => {
+  byId('unit').addEventListener('click', (e) => {
     const b = closestFrom(e, 'button');
-    if (!b) return;
-    picked = true;
-    setCol(+(b.dataset.i ?? 0));
+    if (b) setUnit(+(b.dataset.i ?? 0));
   });
-  byId('mats').addEventListener('click', () => {
-    v3.finish(mi());
-    if (picked) onColour();
-    else {
-      byId('pcoln').textContent = MATS[mi()][0] + ' natural';
-      children(pcol).forEach((x) => x.classList.remove('on'));
+  function setUnit(i: number): void {
+    unit = i;
+    pick(byId('unit'), (b) => +(b.dataset.i ?? 0) === i);
+    render();
+  }
+  byId('replay').onclick = () => v3.replay();
+
+  // ---- steps ----
+  function goTo(i: number): void {
+    step = clamp(i, 0, LAST);
+    render();
+    if (box.getBoundingClientRect().top < 60) glide(box);
+  }
+  byId('pback').onclick = () => goTo(step - 1);
+  byId('pask').onclick = () => {
+    if (step < LAST) {
+      goTo(step + 1);
+      return;
     }
-  });
-  ['scl', 'lq'].forEach((i) => byId(i).addEventListener('input', quote));
+    if (s.src === 'idea' && !s.idea.trim()) {
+      goTo(0);
+      byId('ideamsg').hidden = false;
+      byId('idea').focus({ preventScroll: true });
+      return;
+    }
+    const p = price(s, cm3());
+    const lines = sheet(s, { name: model.name, size: sizeText() }).flatMap((g) => [`${g.title.toUpperCase()}`, ...g.rows.map(([k, v]) => `${k}: ${v}`), '']);
+    openBrief('3D Printing', [...lines, s.src === 'idea' ? 'Please send a price for the design and print.' : `Quoted on the site: ${inr(p.total)}, about ${p.days} working days`].join('\n'));
+  };
+  byId('idea').addEventListener('input', () => (byId('ideamsg').hidden = true));
+
+  // ---- samples ----
   const mdl = byId('mdl');
   mdl.addEventListener('click', (e) => {
     const b = closestFrom(e, 'button');
-    if (!b) return;
-    const g = sampleGeometry(b.dataset.k as SampleModel);
-    children(mdl).forEach((x) => x.classList.toggle('on', x === b));
-    if (g) {
-      v3.load(Array.from(g.attributes.position.array), 'Sample part: ' + (b.textContent ?? '').toLowerCase(), g.attributes.normal.array);
-      v3.finish(mi());
-      if (picked) onColour();
-      else v3.color(MATS[mi()][3]);
-    }
+    const g = b && sampleGeometry(b.dataset.k as SampleModel);
+    if (!b || !g) return;
+    job++;
+    uploaded = false;
+    scale = 1;
+    byId('punit').hidden = true;
+    up.hidden = true;
+    dropText();
+    pick(mdl, (x) => x === b);
+    s.src = 'model';
+    v3.load(Array.from(g.attributes.position.array), 'Sample part: ' + (b.textContent ?? '').toLowerCase(), g.attributes.normal.array);
+    setUnit(0);
     SND.blip(820, 0.1, 0.05, 'triangle', 1200);
   });
-  input('upl').addEventListener('change', () => children(mdl).forEach((x) => x.classList.remove('on')));
-}
 
-function sampleGeometry(k: SampleModel): THREE.BufferGeometry | null {
-  if (!MODELS.some(([m]) => m === k)) return null;
-  let g: THREE.BufferGeometry;
-  if (k === 'knot') g = new THREE.TorusKnotGeometry(28, 9.8, 220, 36);
-  else if (k === 'vase') {
-    const o: THREE.Vector2[] = [];
-    for (let i = 0; i <= 40; i++) {
-      const y = i * 3;
-      const r = 22 + 12 * Math.sin((i / 40) * Math.PI * 1.25) + 3 * Math.sin(i / 2.2);
-      o.push(new THREE.Vector2(Math.max(4, r), y));
-    }
-    const pts = [
-      new THREE.Vector2(0, 0),
-      ...o,
-      ...o
-        .slice(1)
-        .reverse()
-        .map((v) => new THREE.Vector2(Math.max(2, v.x - 2.4), v.y))
-        .filter((v) => v.y >= 3),
-      new THREE.Vector2(0, 3),
-    ];
-    g = new THREE.LatheGeometry(pts.reverse(), 96);
-  } else if (k === 'gear') {
-    const sh = new THREE.Shape();
-    const T = 18;
-    for (let i = 0; i < T * 4; i++) {
-      const a = (i / (T * 4)) * Math.PI * 2;
-      const r = i % 4 < 2 ? 32 : 27;
-      if (i) sh.lineTo(Math.cos(a) * r, Math.sin(a) * r);
-      else sh.moveTo(Math.cos(a) * r, Math.sin(a) * r);
-    }
-    const hole = new THREE.Path();
-    hole.absarc(0, 0, 7, 0, Math.PI * 2, true);
-    sh.holes.push(hole);
-    [0, 1, 2, 3, 4, 5].forEach((j) => {
-      const a = (j / 6) * Math.PI * 2;
-      const c = new THREE.Path();
-      c.absarc(Math.cos(a) * 17, Math.sin(a) * 17, 4, 0, Math.PI * 2, true);
-      sh.holes.push(c);
-    });
-    g = new THREE.ExtrudeGeometry(sh, { depth: 12, bevelEnabled: true, bevelThickness: 1, bevelSize: 0.8, bevelSegments: 2, curveSegments: 24 });
-    g.rotateX(-0.95);
-  } else {
-    const sh = new THREE.Shape();
-    (
-      [
-        [0, 0],
-        [80, 0],
-        [80, 6],
-        [52, 6],
-        [74, 96],
-        [67, 98],
-        [43, 6],
-        [8, 6],
-        [8, 20],
-        [0, 20],
-      ] as const
-    ).forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y)));
-    g = new THREE.ExtrudeGeometry(sh, { depth: 64, bevelEnabled: true, bevelThickness: 1.2, bevelSize: 1, bevelSegments: 2 });
+  // ---- uploads ----
+  function dropText(name?: string): void {
+    setText('dropt', name ?? 'Drop your STL or OBJ here, or click to choose');
+    setText('drops', name ? 'Click to choose a different file' : 'Up to 60 MB. The file stays on your device.');
+    byId('drop').classList.toggle('has', !!name);
   }
-  if (g.index) g = g.toNonIndexed();
-  g.computeVertexNormals();
-  return g;
+  const tell = (msg: string, bad = true): void => {
+    up.hidden = false;
+    up.classList.toggle('warn', bad);
+    up.textContent = msg;
+  };
+  let job = 0;
+  async function load(f: File | undefined): Promise<void> {
+    if (!f) return;
+    const mine = ++job;
+    if (!/\.(stl|obj)$/i.test(f.name)) return tell('That file type is not supported. Export your model as STL or OBJ.');
+    if (f.size > 60e6) return tell('That file is over 60 MB. Export it with less detail, or tell us about it in a message.');
+    tell('Reading your file…', false);
+    try {
+      const buf = await f.arrayBuffer();
+      await new Promise((r) => setTimeout(r, 30)); // let the message paint first
+      const P = parse(f.name, buf);
+      if (mine !== job) return;
+      if (P.length < 9 || P.some((v) => !Number.isFinite(v))) throw new Error('no usable triangles');
+      uploaded = true;
+      scale = 1;
+      s.src = 'model';
+      v3.load(P, f.name);
+      setUnit(0);
+      pick(mdl, () => false);
+      dropText(f.name);
+      byId('punit').hidden = false;
+      up.hidden = true;
+      glide(byId('pbox'));
+    } catch {
+      if (mine === job) tell("We couldn't read that file. Try exporting it again as STL or OBJ.");
+    }
+  }
+  upl.addEventListener('change', () => {
+    const f = upl.files?.[0];
+    void load(f).then(() => (upl.value = '')); // so the same file can be picked again
+  });
+  byId('uplgo').onclick = () => upl.click();
+  const pbox = byId('pbox');
+  ['dragover', 'dragenter'].forEach((t) =>
+    pbox.addEventListener(t, (e) => {
+      e.preventDefault();
+      byId('drop').classList.add('over');
+    }),
+  );
+  pbox.addEventListener('dragleave', (e) => {
+    if (!(e.relatedTarget instanceof Node && pbox.contains(e.relatedTarget))) byId('drop').classList.remove('over');
+  });
+  pbox.addEventListener('drop', (e) => {
+    e.preventDefault();
+    byId('drop').classList.remove('over');
+    void load(e.dataTransfer?.files[0]);
+  });
+
+  render();
+  return v3;
 }
 
-function buildViewer(setModel: (m: Model) => void, quote: () => void): Viewer {
-  const cv = byId<HTMLCanvasElement>('v3');
-  const R = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
-  R.setPixelRatio(DPR);
-  R.localClippingEnabled = true;
-  const S = new THREE.Scene();
-  const C = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  C.position.set(0, 1.5, 6.6);
-  C.lookAt(0, -0.1, 0);
-  S.add(new THREE.HemisphereLight(0xfff1e6, 0x201410, 0.8));
-  const dl = new THREE.DirectionalLight(0xffffff, 1.1);
-  dl.position.set(3, 5, 4);
-  S.add(dl);
-  const rl = new THREE.DirectionalLight(0xff4d2e, 1.3);
-  rl.position.set(-4, 1, -3);
-  S.add(rl);
-  const grid = new THREE.GridHelper(8, 32, 0x3a3a42, 0x1f1f25);
-  grid.position.y = -1.26;
-  S.add(grid);
-  const plate = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.06, 64), new THREE.MeshStandardMaterial({ color: 0x17171b, roughness: 0.7 }));
-  plate.position.y = -1.23;
-  S.add(plate);
-  const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
-  const clipA = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-  const clipB = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
-  const mat = new THREE.MeshStandardMaterial({ color: 0xe9e2d4, roughness: 0.5, metalness: 0.05, clippingPlanes: [clip], side: THREE.DoubleSide });
-  const hot = new THREE.MeshBasicMaterial({ color: 0xff5a36, clippingPlanes: [clipA, clipB], side: THREE.DoubleSide });
-  const grp = new THREE.Group();
-  S.add(grp);
-  let mesh: THREE.Mesh | null = null;
-  let hmesh: THREE.Mesh | null = null;
-  let ymin = -1.2;
-  let ymax = 1.2;
-  let prog = 0;
-  let vis = true;
-  let w = 0;
-  let ry = 0.5;
-  let drag: [number, number] | null = null;
-  const nozzle = new THREE.Group();
-  const nz = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.24, 24), new THREE.MeshStandardMaterial({ color: 0x9a9aa2, metalness: 0.8, roughness: 0.3 }));
-  nz.rotation.x = Math.PI;
-  nozzle.add(nz);
-  const hb = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.24, 0.3), new THREE.MeshStandardMaterial({ color: 0x2a2a30, roughness: 0.5 }));
-  hb.position.y = 0.24;
-  nozzle.add(hb);
-  S.add(nozzle);
-
-  const draw = (t: number): void => {
-    grp.rotation.y = ry;
-    const y = ymin + (ymax - ymin) * prog;
-    clip.constant = y;
-    clipA.constant = -(y - 0.04);
-    clipB.constant = y;
-    if (hmesh) hmesh.visible = prog < 1;
-    nozzle.visible = prog < 1;
-    nozzle.position.set(Math.sin(t / 120) * 0.9, y + 0.14, Math.cos(t / 170) * 0.5);
-    byId('vpct').textContent = Math.round(prog * 100) + '%';
-    R.render(S, C);
-  };
-
-  const v3: Viewer = {
-    load(P, name, NR) {
-      if (mesh && hmesh) {
-        grp.remove(mesh, hmesh);
-        mesh.geometry.dispose();
-      }
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
-      if (NR) g.setAttribute('normal', new THREE.Float32BufferAttribute(NR, 3));
-      setModel({ name, ...volBB(P) });
-      const box = (): THREE.Box3 => {
-        g.computeBoundingBox();
-        if (!g.boundingBox) throw new Error('no bounds');
-        return g.boundingBox;
-      };
-      const sz = new THREE.Vector3();
-      const c = new THREE.Vector3();
-      box().getSize(sz);
-      g.boundingBox?.getCenter(c);
-      g.translate(-c.x, -c.y, -c.z);
-      if (sz.z > sz.y * 1.4) g.rotateX(-Math.PI / 2);
-      box().getSize(sz);
-      const sc = 2.5 / Math.max(sz.x, sz.y, sz.z);
-      g.scale(sc, sc, sc);
-      g.translate(0, -1.2 - box().min.y, 0);
-      const bb = box();
-      if (!NR) g.computeVertexNormals();
-      ymin = bb.min.y;
-      ymax = bb.max.y;
-      mesh = new THREE.Mesh(g, mat);
-      hmesh = new THREE.Mesh(g, hot);
-      grp.add(mesh, hmesh);
-      prog = RM ? 1 : 0;
-      quote();
-      if (RM) draw(0);
-    },
-    color(c) {
-      mat.color.set(c);
-      if (RM) draw(0);
-    },
-    finish(i) {
-      const F = [
-        [0.55, 0.02],
-        [0.22, 0.04],
-        [0.16, 0.08],
-        [0.85, 0],
-      ][i] || [0.5, 0.05];
-      mat.roughness = F[0];
-      mat.metalness = F[1];
-      mat.needsUpdate = true;
-      if (RM) draw(0);
-    },
-    replay() {
-      prog = 0;
-    },
-    frame(t) {
-      if (!vis || !w || !mesh || RM) return;
-      if (!drag) ry += 0.004;
-      if (prog < 1) prog = Math.min(1, prog + 0.0032);
-      draw(t);
-    },
-  };
-
-  new IntersectionObserver(([e]) => (vis = e.isIntersecting)).observe(cv);
-  new ResizeObserver(() => {
-    w = cv.clientWidth;
-    const h = cv.clientHeight;
-    R.setSize(w, h, false);
-    C.aspect = w / h;
-    C.position.z = w < 500 ? 8.2 : 6.6;
-    C.updateProjectionMatrix();
-    if (RM) draw(0);
-  }).observe(cv);
-  byId('viewer').addEventListener('pointerdown', (e) => {
-    if (closestFrom(e, 'button')) return;
-    drag = [e.clientX, ry];
-  });
-  addEventListener('pointermove', (e) => {
-    if (drag) {
-      ry = drag[1] + (e.clientX - drag[0]) * 0.01;
-      if (RM) draw(0);
-    }
-  });
-  addEventListener('pointerup', () => (drag = null));
-  const kg = new THREE.TorusKnotGeometry(0.8, 0.28, 220, 36).toNonIndexed();
-  v3.load(
-    Array.from(kg.attributes.position.array, (v) => v * 35),
-    'Sample part: knot bracket',
-    kg.attributes.normal.array,
-  );
-  return v3;
+/** Working days (Monday to Friday) from tomorrow up to a yyyy-mm-dd date. */
+function workdays(to: string): number {
+  const [y, mo, d] = to.split('-').map(Number);
+  const end = new Date(y, mo - 1, d);
+  const day = new Date();
+  day.setHours(0, 0, 0, 0);
+  let n = 0;
+  while (day < end && n < 400) {
+    day.setDate(day.getDate() + 1);
+    if (day.getDay() % 6) n++;
+  }
+  return n;
 }

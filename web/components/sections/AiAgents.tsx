@@ -1,13 +1,15 @@
 // Generated from the original single-file markup; edit freely.
 import { Crumb, NextService } from '@/components/ServiceNav';
 import { FlowContent } from '@/components/art/Scenes';
-import { BOTS } from '@/lib/content/bots';
+import { BOTS, type Bot, type BotKey } from '@/lib/content/bots';
 
 const FEATURES = [
   ['c', 'Trained on your catalogue and policies', 'Answers stay on-brand and accurate.'],
   ['b', 'Takes real actions', 'Books slots, updates orders and logs leads in your CRM.'],
   ['k', 'Hands off cleanly', 'Routes tricky chats to your team with the full context.'],
 ] as const;
+
+const TOOLS = ['WhatsApp', 'Shopify', 'HubSpot', 'Zoho', 'Slack', 'Google Calendar', 'Razorpay'];
 
 function FeatureIcon({ k }: { k: 'c' | 'b' | 'k' }) {
   return (
@@ -51,22 +53,25 @@ export default function AiAgents() {
               <span>{'Enterprises'}</span>
             </div>{' '}
             <div className="ctas">
-              <a className="btn p mag" href="#chatin">
-                {'Try the live demo'}
+              <a className="btn p mag" href="#chatbox">
+                {'Try the demo'}
               </a>
               <a className="btn mag" href="#contact" data-p="AI Agents">
                 {'Book a discovery call'}
               </a>
-              <a className="btn mag" href="#quote" data-q="ai">
-                {'Estimate the cost'}
-              </a>
-            </div>{' '}
-          </div>{' '}
-        </div>{' '}
+            </div>
+          </div>
+        </div>
         <div className="cols">
-          {' '}
-          <div className="panel rv">
-            {' '}
+          <div className="panel rv" id="chatbox">
+            <div className="presets" id="presets" role="group" aria-label="Choose a demo agent">
+              {(Object.entries(BOTS) as [BotKey, Bot][]).map(([k, b]) => (
+                <button key={k} type="button" data-k={k} className={k === 'shop' ? 'on' : ''} aria-pressed={k === 'shop'}>
+                  <b>{b.label}</b>
+                  <span>{b.does}</span>
+                </button>
+              ))}
+            </div>
             <div className="chat-top">
               <div className="av"></div>
               <div>
@@ -76,70 +81,72 @@ export default function AiAgents() {
               <span className="live" id="live" hidden>
                 {'Live AI'}
               </span>
-            </div>{' '}
-            <div className="presets" id="presets">
-              {(Object.entries(BOTS) as [string, { label: string }][]).map(([k, b]) => (
-                <button key={k} type="button" data-k={k} className={k === 'shop' ? 'on' : ''}>
-                  {b.label}
-                </button>
-              ))}
-            </div>{' '}
-            <div className="msgs" id="msgs" aria-live="polite" data-lenis-prevent=""></div>{' '}
+              <button type="button" className="chatre" id="chatre" hidden>
+                {'Start over'}
+              </button>
+            </div>
+            <div className="msgs" id="msgs" role="log" aria-live="polite" aria-label="Conversation" tabIndex={0} data-lenis-prevent=""></div>
+            <div className="sugs" id="sugs" role="group" aria-label="Suggested questions"></div>
             <form className="chat-in" id="chatf">
-              <input
-                id="chatin"
-                placeholder={'Ask the agent anything…'}
-                autoComplete="off"
-                aria-label="Message"
-              />
-              <button aria-label="Send">
+              <input id="chatin" placeholder={'Ask the agent anything…'} autoComplete="off" enterKeyHint="send" maxLength={400} aria-label="Message" />
+              <button id="chatsend" aria-label="Send">
                 <svg viewBox="0 0 24 24">
                   <path d="M4 12h15M13 6l6 6-6 6" />
                 </svg>
               </button>
-            </form>{' '}
-            <p className="small" style={{ padding: '0 20px 14px' }} id="chatnote">
-              {'Scripted preview with sample answers. A live build connects to your own data.'}
-            </p>{' '}
-          </div>{' '}
-          <div className="panel pad rv">
-            {' '}
-            <h3>{'How an agent works for you'}</h3>{' '}
-            <p className="mute">
-              {'Every message is understood, acted on and logged, with a human pulled in only when needed.'}
-            </p>{' '}
+            </form>
+            <p className="small chatnote" id="chatnote">
+              {'Scripted preview. The answers and actions are examples, and a live build connects to your own tools.'}
+            </p>
+          </div>
+          <div className="panel pad rv agwork">
+            <h3>{'Watch it work'}</h3>
+            <p className="mute">{'Ask a question and see what the agent does before it replies.'}</p>
             <svg
               className="flow"
               id="flow"
               viewBox="0 0 420 260"
-              aria-label="Diagram: customer message flows to the agent, which updates CRM, calendar and WhatsApp"
+              role="img"
+              aria-label="Diagram: a customer message goes to the agent, which uses your data, calendar and WhatsApp"
             >
               <FlowContent />
-            </svg>{' '}
-            <div className="feat" id="aifeat">
-              {FEATURES.map(([i, b, s]) => (
-                <div key={i}>
-                  <FeatureIcon k={i} />
-                  <p>
-                    <b>{b}</b>
-                    <span>{s}</span>
-                  </p>
-                </div>
-              ))}
-            </div>{' '}
-            <div className="logos">
-              <span>{'WhatsApp'}</span>
-              <span>{'Shopify'}</span>
-              <span>{'HubSpot'}</span>
-              <span>{'Zoho'}</span>
-              <span>{'Slack'}</span>
-              <span>{'Google Calendar'}</span>
-              <span>{'Razorpay'}</span>
-            </div>{' '}
-          </div>{' '}
-        </div>{' '}
+            </svg>
+            <p className="logempty" id="aglogempty">
+              {'Actions will appear here.'}
+            </p>
+            <ol className="aglog" id="aglog" aria-label="What the agent did" hidden></ol>
+            <div className="agcta">
+              <p>
+                <b>{'Want an agent like this?'}</b>
+                <span>{'Tell us your tools and we scope a pilot of 3 to 4 weeks.'}</span>
+              </p>
+              <div className="ctas">
+                <button type="button" className="btn p" id="agwant">
+                  {'Get one like this'}
+                </button>
+                <a className="btn" href="#quote" data-q="ai">
+                  {'Estimate the cost'}
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="feat3 rv" id="aifeat">
+          {FEATURES.map(([i, b, s]) => (
+            <div key={i}>
+              <FeatureIcon k={i} />
+              <b>{b}</b>
+              <span>{s}</span>
+            </div>
+          ))}
+        </div>
+        <div className="logos rv">
+          {TOOLS.map((t) => (
+            <span key={t}>{t}</span>
+          ))}
+        </div>
         <NextService id="ai" />
-      </div>{' '}
+      </div>
     </section>
   );
 }
