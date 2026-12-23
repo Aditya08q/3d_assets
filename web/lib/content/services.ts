@@ -12,6 +12,10 @@ export const SERVICE_NAMES: Record<ServiceId | 'home', string> = {
   print: '3D Printing',
 };
 
+/** Services shown behind a "Coming soon" lock. Remove an id to open that service. */
+export const COMING_SOON: readonly ServiceId[] = ['drones', 'billboards'];
+export const isComingSoon = (id: string): boolean => (COMING_SOON as readonly string[]).includes(id);
+
 export type Panel = { id: ServiceId; n: string; d: string };
 export const PANELS: Panel[] = [
   { id: 'ai', n: 'AI Agents & Automation', d: 'Custom assistants, workflow bots and web agents that sell, support and book around the clock.' },
