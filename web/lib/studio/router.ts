@@ -18,7 +18,7 @@ function showView(v: View): void {
   view = v;
   qsa('.vh').forEach((e) => (e.hidden = v !== 'home'));
   SERVICE_IDS.forEach((id) => (byId(id).hidden = id !== v));
-  qsa('nav .links a').forEach((a) => a.classList.toggle('cur', a.getAttribute('href') === '#' + v));
+  qsa('nav .links a').forEach((a) => a.classList.toggle('here', a.getAttribute('href') === '#' + v));
   ScrollTrigger.refresh();
   dispatchEvent(new Event('resize'));
 }

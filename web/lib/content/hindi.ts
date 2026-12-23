@@ -259,6 +259,7 @@ export const HI: Record<string, string> = {
  "AI Agents": "AI एजेंट",
  "Drone Shows": "ड्रोन शो",
  "Billboards": "बिलबोर्ड",
+ "Coming soon": "जल्द आ रहा है",
  "3D Printing": "3D प्रिंटिंग",
  "Process": "प्रक्रिया",
  "Sound off": "साउंड बंद",

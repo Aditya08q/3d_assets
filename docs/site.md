@@ -49,12 +49,14 @@ npm test                        # after build: CSP + headers + nonce + no third-
 | `bento` | `Bento` | Animated bento grid |
 | `services` | `Services` | Hover list with floating previews |
 | `ai` | `AiAgents` | Chat demo with four personas and suggested questions, "Watch it work" action log on the flow diagram, features |
-| `drones` | `DroneShows` | Tiers, timeline, 3-step show planner |
-| `billboards` | `Billboards` | India map of sites with week picker, formats, try-your-ad mock-up |
+| `drones` | `DroneShows` | Locked as "Coming soon" (see below). Tiers, timeline, 3-step show planner |
+| `billboards` | `Billboards` | Locked as "Coming soon" (see below). India map of sites with week picker, formats, try-your-ad mock-up |
 | `print` | `Printing3D` | STL/OBJ upload with file units, live layer-by-layer preview, six-step order (`PrintConfigurator`: part, material, quality, finish, order, review) with instant price, sent to the contact form |
 | `quote` | `QuoteBuilder` | Quote builder per service |
 | `process` | `Process` | Process steps and FAQ |
 | `contact` | `Contact` | Contact form |
+
+**Coming-soon lock.** Services listed in `COMING_SOON` (`web/lib/content/services.ts`) keep their page visible behind a see-through lock (`web/components/ComingSoon.tsx`); the content is `inert`, their quote-builder tabs are disabled, and lists show a tag. Remove an id from that list to open the service.
 
 Also `Loader`, `Nav`, `Menu`, curtains, cursor, `Marquee`, `Footer`, and an English/Hindi toggle, dusk/night switch, optional sound, smooth scroll and reduced-motion support.
 
