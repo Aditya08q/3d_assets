@@ -1,5 +1,6 @@
 // Generated from the original single-file markup; edit freely.
 import PrintConfigurator from '@/components/PrintConfigurator';
+import PrintShop from '@/components/PrintShop';
 import { MODELS, UNITS } from '@/lib/content/printing';
 
 import { Crumb, NextService } from '@/components/ServiceNav';
@@ -30,14 +31,19 @@ export default function Printing3D() {
               <span>{'Creators'}</span>
             </div>{' '}
             <div className="ctas">
-              <button type="button" className="btn p mag" id="uplgo">
+              <a className="btn p mag" href="/shop">
+                {'Browse the shop'}
+              </a>
+              <button type="button" className="btn mag" id="uplgo">
                 {'Upload a 3D file'}
               </button>
-              <a className="btn mag" href="#pbox">
-                {'Try a sample part'}
-              </a>
             </div>
           </div>
+        </div>
+        <PrintShop />
+        <div className="pshead rv">
+          <h3>{'Print your own file'}</h3>
+          <p>{'Have a design already? Drop it in, choose the material and finish, and see the price as you go.'}</p>
         </div>
         <div className="cols pcols">
           <div className="panel rv pbox" id="pbox">

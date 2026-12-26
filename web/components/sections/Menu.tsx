@@ -10,7 +10,7 @@ export default function Menu() {
       <div className="mwrap">
         <div className="mlist" id="mlist">
           {MENU.map(([id, n, d], i) => (
-            <a key={id} className="mi" href={`#${id}`} style={{ '--i': i } as CSSProperties} data-i={i} tabIndex={-1}>
+            <a key={id} className="mi" href={id.startsWith('/') ? id : `#${id}`} style={{ '--i': i } as CSSProperties} data-i={i} tabIndex={-1}>
               <span className="mn">{n}</span>
               <small>{isComingSoon(id) ? 'Coming soon' : d}</small>
             </a>

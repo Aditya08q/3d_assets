@@ -15,6 +15,7 @@ export default function Footer() {
           <a href="#drones">{'Drone Shows'}</a>
           <a href="#billboards">{'Billboards'}</a>
           <a href="#print">{'3D Printing'}</a>
+          <a href="/shop">{'3D print shop'}</a>
         </div>{' '}
         <div>
           <b>{'Studio'}</b>

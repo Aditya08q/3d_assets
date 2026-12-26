@@ -12,12 +12,14 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.mjs\"",
+    "admin:password": "node scripts/admin-password.mjs",
     "lint:security": "eslint . -c eslint.security.config.mjs --no-inline-config --max-warnings=0"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "5.3.2",
     "@fontsource-variable/syne": "5.3.1",
     "@fontsource/mukta": "5.3.1",
+    "clipper-lib": "6.4.2",
     "gsap": "3.12.2",
     "lenis": "1.1.13",
     "next": "16.5.3",

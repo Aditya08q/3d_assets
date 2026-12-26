@@ -8,7 +8,7 @@ This is the binding security policy for the Mark website. It applies to humans, 
 
 ## 1. Threat model (in one page)
 
-The site is a Next.js (React + TypeScript) app in `web/`, server-rendered per request so every response gets a fresh CSP nonce. Libraries (three.js, GSAP, Lenis) and fonts come from locked npm packages and are served from our own origin, and the page has several client-side interactive tools. The built page loads nothing from any other origin. There is **no backend today**: the contact, drone-show and quote forms show a confirmation and send nothing. The realistic attackers and failure modes:
+The site is a Next.js (React + TypeScript) app in `web/`, server-rendered per request so every response gets a fresh CSP nonce. Libraries (three.js, GSAP, Lenis) and fonts come from locked npm packages and are served from our own origin, and the page has several client-side interactive tools. The built page loads nothing from any other origin. The only backend is the 3D print shop's catalog and its owner-only admin panel ([`docs/shop.md`](docs/shop.md)); the contact, drone-show and quote forms show a confirmation and send nothing. The realistic attackers and failure modes:
 
 | Threat | Surface | Worst case |
 |---|---|---|
@@ -22,6 +22,8 @@ The site is a Next.js (React + TypeScript) app in `web/`, server-rendered per re
 | Model-cost abuse | Future chat proxy endpoint | Scripted traffic burns the model budget |
 | Toxic / misleading AI output | Chat replies, AI-drafted site copy | Brand damage; misleading claims about prices, DGCA permissions, timelines |
 | Hostile uploads | STL/OBJ quote tool, billboard image upload | Browser hang/crash from oversized or malformed files |
+| Admin panel takeover | `/admin`, `/api/admin/*`: password guessing, stolen or forged session, cross-site requests | Prices, products and pictures changed under the brand's name |
+| Hostile catalog data or uploads | Admin product fields, picture and mesh uploads, `/media/*` | Script or misleading content served from our origin; disk filled |
 | Collaborator footgun | `.gitignore` edit, settings override, force-push, loosening a check | Re-exposes credentials or disables a gate |
 | Clickjacking / header gaps on the host | Deployed site without security headers | Site framed by a phishing page; MIME sniffing; mixed content |
 
@@ -34,10 +36,13 @@ The site is a Next.js (React + TypeScript) app in `web/`, server-rendered per re
 - **Per-request nonce CSP + security headers.** `web/proxy.ts` generates a fresh nonce for every request and sends `script-src 'self' 'nonce-…' 'strict-dynamic'` (no inline script without the nonce, no eval in production, no third-party), `default-src 'none'`, `object-src 'none'`, `base-uri 'none'`, `frame-ancestors 'none'`, `font-src 'self'`. Next.js stamps the nonce on its own scripts. An injected `<script>` could not run even if an HTML sink slipped past the lint and tests. `next.config.ts` adds HSTS, `nosniff`, `X-Frame-Options: DENY`, Referrer-Policy, Permissions-Policy and COOP, and turns off `X-Powered-By`. `web/tests/server.test.mjs` starts the production server in CI and fails if any header is missing, if the nonce repeats across requests, if any script lacks it, or if the page references another origin; `csp.test.mjs` fails if the policy is loosened. `style-src` keeps `'unsafe-inline'` (and deliberately no nonce, which would disable it) for data-driven `style=""` attributes; styles cannot execute code.
 - **React renders text, not HTML.** The page markup is typed React components; `dangerouslySetInnerHTML` is banned by eslint and by `check_site.py` R3.
 - **Strict TypeScript, no exceptions.** `tsc --noEmit` (strict) runs in CI. `@ts-ignore` and `@ts-nocheck` are banned by eslint everywhere and by `server.test.mjs`.
-- **ESLint security rules.** `eslint-plugin-security` + `eslint-plugin-no-unsanitized` (TS/TSX via typescript-eslint) run with `--no-inline-config --max-warnings=0` and **no file exceptions**. `detect-object-injection` is off everywhere (false positives on array indexing). The Hindi translation patterns are regex literals, so `detect-non-literal-regexp` and `detect-unsafe-regex` stay on.
+- **ESLint security rules.** `eslint-plugin-security` + `eslint-plugin-no-unsanitized` (TS/TSX via typescript-eslint) run with `--no-inline-config --max-warnings=0` and one narrow exception: `detect-non-literal-fs-filename` is off for `lib/shop/server/store.ts`, whose paths come only from fixed folder names and a strictly matched content hash. `detect-object-injection` is off everywhere (false positives on array indexing). The Hindi translation patterns are regex literals, so `detect-non-literal-regexp` and `detect-unsafe-regex` stay on.
 - **Referrer minimization.** `<meta name="referrer" content="strict-origin-when-cross-origin">`.
 - **Bounded uploads, local only.** The 3D-print quote parses STL/OBJ in the browser with a 60 MB cap and a try/catch fallback; the billboard tool accepts only `image/*` via an object URL. Neither file leaves the visitor's device.
 - **Forms send nothing.** All three forms say so on screen. Turning one on is a governance change (§3 of GOVERNANCE) that must land with its threat rows below.
+- **Admin panel closed by default.** It is off until `ADMIN_PASSWORD_HASH` and `ADMIN_SESSION_SECRET` are set. scrypt password hash, constant-time comparison, lockout after five wrong passwords, 8-hour signed `__Host-` cookie (`HttpOnly`, `Secure`, `SameSite=Strict`). Every admin endpoint checks origin and session before anything else; `shop.server.test.mjs` proves each one is closed.
+- **Catalog data is validated on the way in and rendered as text.** `lib/shop/schema.ts` caps and cleans every field, allows only `https:` links and same-origin files. Uploaded pictures are typed by their contents, never by name; no SVG; served with `nosniff` and a sandbox CSP. Paths are built from fixed folders and content hashes.
+- **Shop cart in `sessionStorage`**, gone when the tab closes, because it can hold a name the customer typed. No order leaves the browser.
 - **Local storage holds preferences only** (`mark-lang`, `mark-light`), never personal data.
 - **Live chat runs only inside a host that grants it.** The chat demo calls a model only through `window.claude` when the page is hosted as a Claude artifact; standalone, it falls back to scripted answers. No key or endpoint exists in the page.
 
