@@ -14,26 +14,28 @@ export default function Nav() {
         <a href="#print">{'3D Printing'}</a>
         <a href="#process">{'Process'}</a>
       </div>{' '}
-      <button type="button" className="snd" id="snd" aria-pressed="false" aria-label="Sound">
-        <i></i>
-        <i></i>
-        <i></i>
-        <i></i>
-        <span id="sndt">{'Sound off'}</span>
-      </button>{' '}
-      <button
-        type="button"
-        className="dn lang"
-        id="lang"
-        aria-pressed="false"
-        aria-label={'हिन्दी में देखें'}
-        lang="hi"
-      >
-        {'हि'}
-      </button>{' '}
-      <button type="button" className="dn" id="dn" aria-pressed="false" aria-label="Switch to dusk lighting">
-        <i></i>
-      </button>{' '}
+      <div className="tools">
+        <button type="button" className="snd" id="snd" title="Sound" aria-pressed="false" aria-label="Sound">
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+          <span id="sndt">{'Sound off'}</span>
+        </button>{' '}
+        <button
+          type="button"
+          className="dn lang"
+          id="lang"
+          aria-pressed="false"
+          aria-label={'हिन्दी में देखें'}
+          lang="hi"
+        >
+          {'हि'}
+        </button>{' '}
+        <button type="button" className="dn" id="dn" aria-pressed="false" aria-label="Switch to dusk lighting">
+          <i></i>
+        </button>
+      </div>{' '}
       <a className="btn p mag" href="#contact">
         {'Talk to us'}
       </a>{' '}

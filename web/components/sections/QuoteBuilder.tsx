@@ -1,5 +1,7 @@
 // Generated from the original single-file markup; edit freely.
+import { SoonTag } from '@/components/ComingSoon';
 import { QB, QKEYS } from '@/lib/content/quote';
+import { isComingSoon } from '@/lib/content/services';
 
 export default function QuoteBuilder() {
   return (
@@ -22,8 +24,9 @@ export default function QuoteBuilder() {
           {' '}
           <div className="qtabs" id="qtabs" role="tablist" aria-label="Service">
             {QKEYS.map((k) => (
-              <button key={k} type="button" role="tab" data-k={k} aria-selected={k === 'ai'} className={k === 'ai' ? 'on' : ''}>
+              <button key={k} type="button" role="tab" data-k={k} aria-selected={k === 'ai'} disabled={isComingSoon(k)} className={k === 'ai' ? 'on' : ''}>
                 {QB[k].n}
+                <SoonTag id={k} />
               </button>
             ))}
           </div>{' '}

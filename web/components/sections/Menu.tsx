@@ -1,7 +1,7 @@
 // Generated from the original single-file markup; edit freely.
 import type { CSSProperties } from 'react';
 import ServiceArt from '@/components/art/ServiceArt';
-import { MENU, PANELS } from '@/lib/content/services';
+import { isComingSoon, MENU, PANELS } from '@/lib/content/services';
 
 export default function Menu() {
   return (
@@ -12,7 +12,7 @@ export default function Menu() {
           {MENU.map(([id, n, d], i) => (
             <a key={id} className="mi" href={`#${id}`} style={{ '--i': i } as CSSProperties} data-i={i} tabIndex={-1}>
               <span className="mn">{n}</span>
-              <small>{d}</small>
+              <small>{isComingSoon(id) ? 'Coming soon' : d}</small>
             </a>
           ))}
         </div>
