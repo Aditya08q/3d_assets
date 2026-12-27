@@ -4,6 +4,7 @@
 // read state set up by earlier ones (e.g. the story steers the hero swarm).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { send } from '@/lib/orders/send';
 import { initAdPreview, initBillboards } from './billboards';
 import { initChat } from './chat';
 import { choreo } from './choreo';
@@ -30,12 +31,29 @@ function initContact(): void {
       byId<HTMLSelectElement>('csvc').value = a.dataset.p ?? '';
     }),
   );
-  byId('cform').addEventListener('submit', (e) => {
+  const form = byId<HTMLFormElement>('cform');
+  let busy = false;
+  const say = (text: string): void => setKids(byId('cdone'), h('div', { className: 'done' }, text));
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const name = input('cname').value;
-    const svc = byId<HTMLSelectElement>('csvc').value;
-    setKids(byId('cdone'), h('div', { className: 'done' }, `Got it${name ? ', ' + name : ''}. On the live site this brief goes to the ${svc} lead. This prototype doesn't send it anywhere yet.`));
-    if (e.target instanceof HTMLFormElement) e.target.reset();
+    if (busy) return;
+    busy = true;
+    say('Sending…');
+    send({
+      kind: 'enquiry',
+      name: input('cname').value,
+      email: input('cemail').value,
+      service: byId<HTMLSelectElement>('csvc').value,
+      timeline: byId<HTMLSelectElement>('ctime').value,
+      message: byId<HTMLTextAreaElement>('cmsg').value,
+      website: input('cweb').value,
+    })
+      .then(({ ref }) => {
+        say(`Got it, thank you. Your reference is ${ref}.`);
+        form.reset();
+      })
+      .catch((x: unknown) => say(x instanceof Error ? x.message : 'Something went wrong. Try again.'))
+      .finally(() => (busy = false));
   });
 }
 

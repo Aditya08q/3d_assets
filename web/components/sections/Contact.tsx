@@ -28,11 +28,11 @@ export default function Contact() {
           <div className="row2">
             <label className="fld">
               {'Name'}
-              <input id="cname" autoComplete="name" required />
+              <input id="cname" autoComplete="name" required maxLength={80} />
             </label>
             <label className="fld">
               {'Email'}
-              <input id="cemail" type="email" autoComplete="email" required />
+              <input id="cemail" type="email" autoComplete="email" required maxLength={254} />
             </label>
           </div>{' '}
           <div className="row2">
@@ -58,7 +58,14 @@ export default function Contact() {
           </div>{' '}
           <label className="fld">
             {'Project details'}
-            <textarea id="cmsg" rows={4} defaultValue={''}></textarea>
+            <textarea id="cmsg" rows={4} maxLength={4000} defaultValue={''}></textarea>
+          </label>{' '}
+          <p className="small" style={{ color: '#3b1309', marginBottom: '14px' }}>
+            {'We use these details only to answer you.'} <a href="/privacy" style={{ textDecoration: 'underline' }}>{'Privacy'}</a>
+          </p>{' '}
+          <label aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }}>
+            {'Leave this empty'}
+            <input id="cweb" tabIndex={-1} autoComplete="off" />
           </label>{' '}
           <button className="btn p mag">
             {'Send brief '}
@@ -66,7 +73,7 @@ export default function Contact() {
               <path d="M1 8h13M9 3l5 5-5 5" stroke="currentColor" strokeWidth="1.8" fill="none" />
             </svg>
           </button>{' '}
-          <div id="cdone" style={{ marginTop: '16px' }}></div>{' '}
+          <div id="cdone" role="status" style={{ marginTop: '16px' }}></div>{' '}
         </form>{' '}
       </div>{' '}
     </section>

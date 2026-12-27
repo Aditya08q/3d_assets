@@ -60,7 +60,7 @@ export async function answer(run: () => Promise<Response>): Promise<Response> {
     if (e instanceof Invalid) return problem(400, e.message, e.field);
     if (e instanceof Newer) return problem(409, 'This product was changed in another tab. Reload the page to see the latest version.');
     if (e instanceof TooBig) return problem(413, 'That file is too big.');
-    if (e instanceof ReadOnly) return problem(507, 'This host does not let the site save files. Set SHOP_DATA_DIR to a folder on a permanent disk.');
+    if (e instanceof ReadOnly) return problem(507, 'There is no database to save to yet. Set DATABASE_URL (docs/backend.md).');
     console.error('shop admin:', e instanceof Error ? e.message : 'unknown error');
     return problem(500, 'Something went wrong and nothing was changed. Try again.');
   }

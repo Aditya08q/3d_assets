@@ -7,7 +7,7 @@ cd web
 npm ci                       # exact versions from package-lock.json, install scripts disabled
 npm run dev                  # local dev server at http://localhost:3000
 npm run typecheck            # TypeScript, strict
-npm run build && npm test    # production build + CSP/headers/nonce tests against `next start`
+npm run build && npm test    # production build + CSP/headers/nonce tests against `npm start`
 npm run lint:security        # eslint-security, no inline disables
 cd ..
 python3 -m unittest discover -s tests -v    # XSS taint policy tests

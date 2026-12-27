@@ -32,7 +32,7 @@ const list = (v: unknown, field: string, max: number): unknown[] => {
   return v;
 };
 /** Control characters and bidirectional overrides have no place in a product name. */
-const clean = (s: string): string => s.replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
+export const clean = (s: string): string => s.replace(/[\u0000-\u0009\u000b-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim();
 
 function text(v: unknown, field: string, max: number, need = true): string {
   const s = typeof v === 'string' ? clean(v) : '';

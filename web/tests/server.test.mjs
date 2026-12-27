@@ -1,36 +1,15 @@
 // End-to-end security checks against the PRODUCTION build (`npm run build` first).
-// Starts `next start`, fetches the page, and checks what a visitor's browser gets.
+// Starts the production server with no database, fetches the page, and checks what a visitor's browser gets.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { root, serve } from './serve.mjs';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
-const port = 3000 + Math.floor(Math.random() * 2000) + 1000;
-const base = `http://127.0.0.1:${port}`;
-let server;
-
-before(async () => {
-  server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(port), '-H', '127.0.0.1'], {
-    cwd: root,
-    stdio: 'ignore',
-    env: { ...process.env, NODE_ENV: 'production' },
-  });
-  for (let i = 0; i < 60; i++) {
-    try {
-      const r = await fetch(base);
-      if (r.ok) return;
-    } catch {
-      /* not up yet */
-    }
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  throw new Error('next start did not come up (did you run `npm run build`?)');
-});
-
-after(() => server?.kill());
+let base;
+let stop;
+before(async () => ({ base, stop } = await serve({}, { test: false })));
+after(() => stop?.());
 
 const get = async (path = '/') => {
   const res = await fetch(base + path);
@@ -93,4 +72,14 @@ test('no source file opts out of type checking or writes HTML strings', () => {
     assert.doesNotMatch(src, /@ts-(nocheck|ignore)/, `${f} opts out of type checking`);
     assert.doesNotMatch(src, /\.(innerHTML|outerHTML)\s*=|insertAdjacentHTML\(|dangerouslySetInnerHTML/, `${f} writes HTML strings`);
   }
+});
+
+test('without a database the site shows, takes no orders, and is not in test mode', async () => {
+  const { html } = await get();
+  assert.ok(!html.includes('Test mode'));
+  const same = { Origin: base, 'Sec-Fetch-Site': 'same-origin', 'Content-Type': 'application/json' };
+  assert.equal((await fetch(`${base}/api/orders`, { method: 'POST', headers: same, body: '{}' })).status, 503);
+  assert.equal((await fetch(`${base}/api/pay/test`, { method: 'POST', headers: same, body: '{}' })).status, 404);
+  assert.equal((await fetch(`${base}/pay/00000000-0000-4000-8000-000000000000`)).status, 404);
+  assert.deepEqual(await (await fetch(`${base}/api/health`)).json(), { ok: true, database: 'none' });
 });

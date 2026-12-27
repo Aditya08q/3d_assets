@@ -6,7 +6,9 @@ import { categories, featured } from '@/lib/shop/query';
 import { read } from '@/lib/shop/server/store';
 
 export default async function PrintShop() {
-  const catalog = await read();
+  // If the database is away, the rest of the main site still shows.
+  const catalog = await read().catch(() => null);
+  if (!catalog) return null;
   const cards = featured(catalog, 12);
   const cats = categories(catalog);
   if (!cats.length) return null;

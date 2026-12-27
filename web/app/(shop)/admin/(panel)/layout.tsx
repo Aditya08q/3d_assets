@@ -10,7 +10,7 @@ export default async function Panel({ children }: Readonly<{ children: React.Rea
       <AdminHeader />
       {canSave ? null : (
         <p className="notice warn">
-          This host does not let the site save files, so changes here will not be kept. Set SHOP_DATA_DIR to a folder on a permanent disk.
+          There is no database yet, so nothing can be saved here and the site takes no orders. Setup is in docs/backend.md.
         </p>
       )}
       {children}

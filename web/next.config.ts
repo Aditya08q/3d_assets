@@ -14,8 +14,16 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   productionBrowserSourceMaps: false,
+  // Loaded from node_modules at run time. PGlite is a development dependency: a
+  // live server installed without those cannot start the test database at all.
+  serverExternalPackages: ['pg', '@electric-sql/pglite'],
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Shipped photos and models change only with a deploy: browsers and a CDN may
+      // keep them for a day, and refresh them in the background for a week more.
+      { source: '/shop-assets/:path*', headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }] },
+    ];
   },
 };
 

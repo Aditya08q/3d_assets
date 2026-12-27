@@ -20,6 +20,9 @@ export default function AdminHeader() {
         <Link href="/admin" aria-current={here(path === '/admin' || path.startsWith('/admin/products'))}>
           Products
         </Link>
+        <Link href="/admin/orders" aria-current={here(path === '/admin/orders')}>
+          Orders
+        </Link>
         <Link href="/admin/categories" aria-current={here(path === '/admin/categories')}>
           Categories and notice
         </Link>

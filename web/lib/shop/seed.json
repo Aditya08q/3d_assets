@@ -3,7 +3,7 @@
  "rev": 0,
  "updatedAt": "2026-12-27T00:00:00.000Z",
  "settings": {
-  "notice": "Preview shop. Prices are samples and checkout is not switched on yet.",
+  "notice": "Preview shop. Prices are samples.",
   "samplePrices": true
  },
  "cats": [
