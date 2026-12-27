@@ -63,12 +63,12 @@ One gap to know about: a live site whose database is on the *same* computer woul
 - Pressing Send twice, or trying again after a lost connection, saves one order.
 - Limits: 10 messages per visitor in 10 minutes and 5,000 a day for the whole site (`app/api/orders/route.ts`), plus a hidden field that catches simple bots.
 - Alerts name the order and its total, never the customer. Orders close together share one email. A failed alert is tried again with the next order or when the Orders page is opened.
-- **Files** (`lib/orders/files.ts`): a photo (8 MB) is sent when its product goes into the cart, a 3D file (20 MB) when a brief is sent. Types are read from the contents. An order claims each file once; only the signed-in owner can download it. Deleted after 2 days if nobody orders, or 60 days after the order is finished.
+- **Files** (`lib/orders/files.ts`): a photo (8 MB) is sent when its product goes into the cart, a 3D file (20 MB) when a brief is sent. One visitor can store 60 MB a day, so nobody can use up the space alone; people who share one internet address share this. After that the order can be sent without the file. Types are read from the contents. An order claims each file once; only the signed-in owner can download it. Deleted after 2 days if nobody orders, or 60 days after the order is finished.
 - **The customer's order page** `/order/<token>` shows status, parcel, price and payment, but no name, phone or address. `/track` finds it from the reference and phone number, 10 tries per visitor in 15 minutes.
 - **Emails to customers** (`lib/orders/mails.ts`): received, paid, on its way, cancelled. Queued with the order, tried up to 10 times, and sent only from your own verified domain. They repeat nothing the customer typed.
 - **Reviews**: a customer writes them from their order page once the order is Done, and they show after the owner approves. Test reviews never show on a live site.
 - **Visitor numbers** (`lib/server/visits.ts`, `/admin/visitors`): counts per day of pages, visits, sources and steps. No cookie, address, device or id is stored, and Do Not Track and Global Privacy Control are respected.
-- Enquiries are deleted after 12 months. Orders stay until the owner deletes them. `/privacy` tells customers this; change both together (`KEEP_ENQUIRIES` in `lib/orders/store.ts`).
+- Enquiries are deleted after 12 months. Orders stay until the owner deletes them. `/privacy` tells customers this; change both together (`KEEP_ENQUIRIES` in `lib/orders/store.ts`). The clean-up (`instrumentation.ts`) runs when the server starts and every hour, and does not need email or new orders. If it fails, the server's log says so.
 
 ## 5. Payment
 

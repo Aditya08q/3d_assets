@@ -100,6 +100,18 @@ test('a 3D file arrives with a brief; other files are refused', async () => {
   assert.equal((await call('POST', '/api/files?kind=photo', png, { 'Sec-Fetch-Site': 'cross-site' })).status, 403);
 });
 
+test('one visitor cannot use up the space for files', async () => {
+  const stl = Buffer.alloc(84 + 50 * 400_000);
+  stl.writeUInt32LE(400_000, 80);
+  const from = (address) => call('POST', '/api/files?kind=model', stl, { 'X-Forwarded-For': address });
+  // One IPv6 line can use a new address each time; it is still one visitor.
+  for (const x of ['2001:db8:1:2::1', '2001:DB8:1:2:ffff::9', '2001:0db8:0001:0002:0:0:0:3']) assert.equal((await from(x)).status, 201, x);
+  const r = await from('2001:db8:1:2::4');
+  assert.equal(r.status, 429);
+  assert.match((await r.json()).error, /without this one/);
+  assert.equal((await from('2001:db8:1:3::1')).status, 201, 'the next visitor still can');
+});
+
 test('a customer follows their order, and the page holds no personal details', async () => {
   visitor++;
   const { ref, track, pay: at } = await placed();

@@ -2,6 +2,7 @@
 // are kept in the database, only the signed-in owner can open them, and they are
 // deleted when nobody orders or some time after the order is finished.
 import { sql, type Sql } from '@/lib/server/db';
+import { spend } from '@/lib/server/limits';
 import { clean } from '@/lib/shop/schema';
 import { Invalid } from '@/lib/shop/server/errors';
 import { pictureType } from '@/lib/shop/server/store';
@@ -14,6 +15,10 @@ const KEEP_LOOSE = '2 days';
 const KEEP_FINISHED = '60 days';
 /** Free databases are small: uploads stop before they can crowd out orders. */
 const MAX_LOOSE = 200 * 1024 * 1024;
+/** What one visitor may store in a day, so that nobody can use up the space alone.
+ *  Enough for one brief with three of the largest models. */
+const MAX_VISITOR = MAX_FILES * MAX_MODEL;
+const DAY_MS = 24 * 3_600_000;
 const maxStored = (): number => (Number(process.env.UPLOADS_MB) || 600) * 1024 * 1024;
 
 export type FileType = 'jpg' | 'png' | 'webp' | 'stl' | 'obj';
@@ -34,7 +39,7 @@ export function modelType(b: Buffer): 'stl' | 'obj' | null {
 }
 
 /** Saves an upload that belongs to nobody yet, and returns the number an order can claim it with. */
-export async function keep(kind: 'photo' | 'model', typed: string, data: Uint8Array): Promise<FileInfo | 'full'> {
+export async function keep(who: string, kind: 'photo' | 'model', typed: string, data: Uint8Array): Promise<FileInfo | 'full' | 'enough'> {
   const b = Buffer.from(data);
   const type = kind === 'photo' ? (pictureType(b) as FileType | null) : modelType(b);
   if (!type) throw new Invalid('File', kind === 'photo' ? 'Use a JPG, PNG or WebP picture.' : 'That file could not be read. Export your model as STL or OBJ.');
@@ -42,6 +47,7 @@ export async function keep(kind: 'photo' | 'model', typed: string, data: Uint8Ar
     'select coalesce(sum(size) filter (where order_id is null), 0)::float8 as loose, coalesce(sum(size), 0)::float8 as "all" from mark.files',
   );
   if (room.loose + b.length > MAX_LOOSE || room.all + b.length > maxStored()) return 'full';
+  if (!(await spend('upload-size', who, DAY_MS, b.length, MAX_VISITOR))) return 'enough';
   const base = clean(typed.replace(/[\\/\n]/g, ' ')).replace(/\.[a-z0-9]{1,5}$/i, '').slice(0, 80);
   const name = `${base || (kind === 'photo' ? 'photo' : 'model')}.${type}`;
   const [r] = await sql<{ id: string }>('insert into mark.files (name, type, size, data) values ($1, $2, $3, $4) returning id', [name, type, b.length, b]);

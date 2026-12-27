@@ -161,7 +161,7 @@ export async function remove(id: string): Promise<boolean> {
   return (await sql('delete from mark.orders where id = $1 returning id', [id])).length > 0;
 }
 
-/** Housekeeping: old enquiries and used-up limits. */
+/** Housekeeping: old enquiries, used-up limits, old visit counts and old files. Run on a timer by instrumentation.ts. */
 export async function tidy(): Promise<void> {
   await sql("delete from mark.orders where kind = 'enquiry' and created_at < now() - $1::interval", [KEEP_ENQUIRIES]);
   await sql('delete from mark.limits where until < now()');
