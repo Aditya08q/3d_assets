@@ -48,9 +48,9 @@ The AI must not:
 
 ## 4. The on-site AI agent
 
-The chat demo (the `#ai` section; markup in `web/components/sections/AiAgents.tsx`, logic in `web/lib/studio.ts`) has four personas (e-commerce assistant, SaaS support, lead qualifier, and an "Ask about Mark" studio concierge). Rules for every version of it:
+The chat demo (the `#ai` section; markup in `web/components/sections/AiAgents.tsx`, logic in `web/lib/studio/chat.ts`, personas in `web/lib/content/bots.ts`) has four personas (e-commerce assistant, SaaS support, lead qualifier, and an "Ask about Mark" studio concierge). Rules for every version of it:
 
-- **Output is text, never markup.** Model replies are written with `textContent`. Anything that renders model output as HTML must go through `esc()` and will be caught by `check_site.py` R4 if it doesn't.
+- **Output is text, never markup.** Model replies are written with `textContent`. HTML sinks are banned outright in the site's code (eslint, `check_site.py` R8, `server.test.mjs`).
 - **Visitor text is data.** It goes in `user` turns, after the persona prompt, never concatenated into it.
 - **No binding commitments.** Personas say prices and dates are confirmed by the team. Changing a persona prompt is a reviewed change, because the prompt is the policy.
 - **Bounded.** Replies are capped (currently 70 words) and history is trimmed to the last 12 turns.

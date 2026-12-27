@@ -28,13 +28,19 @@ export default [
       'no-new-func': 'error',
       'no-script-url': 'error',
       'no-unsanitized/method': 'error',
-      'no-unsanitized/property': ['error', { escape: { methods: ['esc'] } }],
+      // No HTML strings at all: React renders markup, behaviour code builds
+      // elements and sets textContent (lib/studio/dom.ts).
+      'no-unsanitized/property': 'error',
       // React's raw-HTML escape hatch is banned outright: render text, not HTML.
       'no-restricted-syntax': [
         'error',
         { selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']", message: 'dangerouslySetInnerHTML is banned (SECURITY.md §2.4).' },
+        { selector: "AssignmentExpression[left.property.name=/^(innerHTML|outerHTML)$/]", message: 'HTML sinks are banned: build elements with h() and set textContent (lib/studio/dom.ts).' },
+        { selector: "CallExpression[callee.property.name=/^(insertAdjacentHTML|createContextualFragment)$/]", message: 'HTML sinks are banned: build elements with h() and set textContent (lib/studio/dom.ts).' },
+        { selector: "CallExpression[callee.object.name='document'][callee.property.name=/^write(ln)?$/]", message: 'document.write is banned.' },
       ],
-      // Type-checking opt-outs are banned except in the legacy module (see below).
+      // Type-checking opt-outs are banned everywhere (no exceptions since the
+      // legacy script was ported, ROADMAP P1.5).
       '@typescript-eslint/ban-ts-comment': ['error', { 'ts-nocheck': true, 'ts-ignore': true, 'ts-expect-error': 'allow-with-description' }],
     },
   },
@@ -42,20 +48,5 @@ export default [
   {
     files: ['tests/**/*.mjs'],
     rules: { 'security/detect-non-literal-fs-filename': 'off', 'security/detect-child-process': 'off' },
-  },
-  // ---- Narrow, reviewed exception: the legacy behaviour module only --------
-  // lib/studio.ts is the original site script moved verbatim (~45 HTML templates
-  // built from author-written constants). It is the one file allowed to skip
-  // type-checking and the no-unsanitized rules; scripts/check_site.py's taint
-  // rules are its XSS gate, and the CSP blocks injected scripts regardless.
-  // New code never goes here. Removal: ROADMAP P1.5 (port into React components).
-  {
-    files: ['lib/studio.ts'],
-    rules: {
-      'no-unsanitized/property': 'off',
-      'no-unsanitized/method': 'off',
-      'security/detect-non-literal-regexp': 'off',
-      '@typescript-eslint/ban-ts-comment': ['error', { 'ts-nocheck': false, 'ts-ignore': true }],
-    },
   },
 ];

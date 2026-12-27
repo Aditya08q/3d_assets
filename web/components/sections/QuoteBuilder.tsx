@@ -1,4 +1,6 @@
 // Generated from the original single-file markup; edit freely.
+import { QB, QKEYS } from '@/lib/content/quote';
+
 export default function QuoteBuilder() {
   return (
     <section className="band vh" id="quote" style={{ borderTop: '1px solid var(--line)' }}>
@@ -18,7 +20,13 @@ export default function QuoteBuilder() {
         </div>{' '}
         <div className="qb rv">
           {' '}
-          <div className="qtabs" id="qtabs" role="tablist" aria-label="Service"></div>{' '}
+          <div className="qtabs" id="qtabs" role="tablist" aria-label="Service">
+            {QKEYS.map((k) => (
+              <button key={k} type="button" role="tab" data-k={k} aria-selected={k === 'ai'} className={k === 'ai' ? 'on' : ''}>
+                {QB[k].n}
+              </button>
+            ))}
+          </div>{' '}
           <div className="qbody">
             {' '}
             <div className="qq">

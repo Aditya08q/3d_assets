@@ -1,9 +1,30 @@
 // Generated from the original single-file markup; edit freely.
+import { Crumb, NextService } from '@/components/ServiceNav';
+import { CrowdContent } from '@/components/art/Scenes';
+import { EVT, TIERS, TIMELINE } from '@/lib/content/drones';
+import { seeded } from '@/lib/rng';
+
+/** Scatter of drones across a tier card (count = drones / 8, fixed seed per tier). */
+function TierDots({ count, ti }: { count: string; ti: number }) {
+  const rnd = seeded(ti * 97 + 13);
+  return (
+    <>
+      {Array.from({ length: Math.round(+count / 8) }, (_, i) => {
+        const cx = (rnd() * 390 + 5) | 0;
+        const cy = (rnd() * 80 + 5) | 0;
+        const o = (0.35 + rnd() * 0.65).toFixed(2);
+        return <circle key={i} cx={cx} cy={cy} r="1.6" fill={i % 6 ? '#f2ede3' : '#ff4d2e'} opacity={o} />;
+      })}
+    </>
+  );
+}
+
 export default function DroneShows() {
   return (
     <section className="band pillar vs" id="drones" hidden>
       {' '}
       <div className="wrap">
+        <Crumb id="drones" />
         {' '}
         <div className="ph rv">
           {' '}
@@ -48,7 +69,14 @@ export default function DroneShows() {
               </div>{' '}
               <div className="step on">
                 <h3>{'What are you celebrating?'}</h3>
-                <div className="opts" id="evt"></div>
+                <div className="opts" id="evt">
+                  {EVT.map(([v, l], i) => (
+                    <label key={v}>
+                      <input type="radio" name="evt" id={`evt-${v}`} value={v} defaultChecked={i === 0} />
+                      <span>{l}</span>
+                    </label>
+                  ))}
+                </div>
                 <p className="small" style={{ marginTop: '12px' }}>
                   {'Pick one to preview its formation in the sky.'}
                 </p>
@@ -142,15 +170,47 @@ export default function DroneShows() {
                 viewBox="0 0 800 70"
                 preserveAspectRatio="none"
                 aria-hidden="true"
-              ></svg>
+              >
+                <CrowdContent />
+              </svg>
             </div>{' '}
           </div>{' '}
         </div>{' '}
-        <div className="tiers" id="tiers"></div>{' '}
+        <div className="tiers" id="tiers">
+          {TIERS.map((t, ti) => (
+            <div key={t.n} className={`tier rv${t.hot ? ' hot' : ''}`}>
+              {t.hot && <span className="pill">Most booked</span>}
+              <svg className="dr" viewBox="0 0 400 90" preserveAspectRatio="none">
+                <TierDots count={t.c} ti={ti} />
+              </svg>
+              <h3>{t.n}</h3>
+              <p className="k" style={{ marginTop: '10px' }}>
+                {t.c}
+              </p>
+              <p className="mute">{t.l}</p>
+              <p style={{ marginTop: '14px' }}>
+                From <b>{t.p}</b>
+              </p>
+              <ul>
+                {t.f.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>{' '}
         <p className="small" style={{ marginTop: '12px' }}>
           {'Sample packages and starting prices for the prototype.'}
         </p>{' '}
-        <div className="tl rv" id="tl"></div>{' '}
+        <div className="tl rv" id="tl">
+          {TIMELINE.map(([b, s]) => (
+            <div key={b}>
+              <b>{b}</b>
+              <span>{s}</span>
+            </div>
+          ))}
+        </div>{' '}
+        <NextService id="drones" />
       </div>{' '}
     </section>
   );

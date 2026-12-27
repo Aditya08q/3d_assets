@@ -1,9 +1,14 @@
 // Generated from the original single-file markup; edit freely.
+import { Crumb, NextService } from '@/components/ServiceNav';
+import { IndiaMapContent, StreetContent } from '@/components/art/Scenes';
+import { AD_COLOURS, ADS, FORMATS } from '@/lib/content/billboards';
+
 export default function Billboards() {
   return (
     <section className="band pillar vs" id="billboards" hidden>
       {' '}
       <div className="wrap">
+        <Crumb id="billboards" />
         {' '}
         <div className="ph rv">
           {' '}
@@ -47,11 +52,21 @@ export default function Billboards() {
                 viewBox="0 0 800 500"
                 preserveAspectRatio="xMidYMax slice"
                 aria-hidden="true"
-              ></svg>{' '}
+              >
+                <StreetContent />
+              </svg>{' '}
               <div className="bb">
                 <i className="lamp a"></i>
                 <i className="lamp b"></i>
-                <div className="frame" id="frame"></div>
+                <div className="frame" id="frame">
+                  {ADS.map(([bg, fg, h, s], i) => (
+                    <div key={h} className={`ad${i ? '' : ' on'}`} style={{ background: bg, color: fg }}>
+                      <b>{h}</b>
+                      <small>{s}</small>
+                    </div>
+                  ))}
+                  <div className="uad"></div>
+                </div>
               </div>{' '}
               <div className="tod" id="tod" role="group" aria-label="Time of day">
                 <button type="button" data-t="day">
@@ -84,7 +99,11 @@ export default function Billboards() {
                 placeholder="Or type your headline"
                 aria-label="Billboard headline"
               />{' '}
-              <div className="sw" id="adsw" aria-label="Billboard colour"></div>{' '}
+              <div className="sw" id="adsw" aria-label="Billboard colour">
+                {AD_COLOURS.map(([b], i) => (
+                  <button key={b} type="button" data-i={i} style={{ background: b }} aria-label={`Colour ${i + 1}`} className={i ? '' : 'on'}></button>
+                ))}
+              </div>{' '}
               <button type="button" className="bbreset" id="adreset" hidden>
                 {'Show samples'}
               </button>{' '}
@@ -110,7 +129,9 @@ export default function Billboards() {
                 viewBox="0 0 600 660"
                 role="img"
                 aria-label="Map of India with billboard site pins"
-              ></svg>
+              >
+                <IndiaMapContent />
+              </svg>
               <div className="tip" id="tip"></div>
             </div>{' '}
           </div>{' '}
@@ -140,7 +161,15 @@ export default function Billboards() {
             {'Real city locations; availability, footfall and rates are samples for the prototype.'}
           </p>{' '}
         </div>{' '}
-        <div className="formats rv" id="formats"></div>{' '}
+        <div className="formats rv" id="formats">
+          {FORMATS.map(([b, s]) => (
+            <div key={b}>
+              <b>{b}</b>
+              <span>{s}</span>
+            </div>
+          ))}
+        </div>{' '}
+        <NextService id="billboards" />
       </div>{' '}
     </section>
   );

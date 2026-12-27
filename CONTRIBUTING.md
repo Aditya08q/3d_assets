@@ -10,7 +10,7 @@ Please skim [`GOVERNANCE.md`](GOVERNANCE.md) (the rules), [`SECURITY.md`](SECURI
 
 Everything here needs no secrets:
 
-- Page sections as React components in `web/components/sections/*.tsx`, page composition in `web/app/page.tsx`, styles in `web/app/globals.css`. Site behaviour lives in `web/lib/studio.ts` (legacy, being ported into components; don't add new code there).
+- Page sections as React components in `web/components/sections/*.tsx`, page composition in `web/app/page.tsx`, styles in `web/app/globals.css`. Site behaviour lives in typed modules under `web/lib/studio/` and content in `web/lib/content/`. Never build HTML from strings: render JSX, or create elements with `h()` from `web/lib/studio/dom.ts` and set `textContent`.
 - The interactive tools on the site (chat demo, drone-show planner, billboard map, 3D-print quote).
 - The security tooling in `scripts/` and `tests/` (Python standard library) and `web/tests/` (Node's built-in test runner).
 - Docs under `docs/`.
