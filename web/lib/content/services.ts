@@ -32,13 +32,14 @@ export const STORY: readonly (readonly [string, string, ServiceId])[] = [
   ['3D Printing', 'From a file on your laptop to a part in your hand in days.', 'print'],
 ];
 
-/** Full-screen menu: [target id, name, caption]. */
+/** Full-screen menu: [target id or address, name, caption]. */
 export const MENU: readonly (readonly [string, string, string])[] = [
   ['top', 'Home', 'Back to the start'],
   ['ai', 'AI Agents', 'Assistants and automation'],
   ['drones', 'Drone Shows', 'Light shows in the sky'],
   ['billboards', 'Billboards', 'Hoardings and screens'],
   ['print', '3D Printing', 'Parts and prototypes'],
+  ['/shop', '3D print shop', 'Order ready-made prints'],
   ['process', 'Process', 'How we work'],
   ['contact', 'Contact', 'Start a project'],
 ];

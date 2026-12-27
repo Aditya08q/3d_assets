@@ -1,0 +1,3763 @@
+{
+ "version": 1,
+ "rev": 0,
+ "updatedAt": "2026-12-27T00:00:00.000Z",
+ "settings": {
+  "notice": "Preview shop. Prices are samples and checkout is not switched on yet.",
+  "samplePrices": true
+ },
+ "cats": [
+  {
+   "id": "lamps",
+   "name": "Lamps",
+   "cover": "ruffle"
+  },
+  {
+   "id": "gifts",
+   "name": "Name gifts",
+   "cover": "house"
+  },
+  {
+   "id": "festive",
+   "name": "Festive & puja",
+   "cover": "om"
+  },
+  {
+   "id": "green",
+   "name": "Planters & vases",
+   "cover": "ribbed"
+  },
+  {
+   "id": "desk",
+   "name": "Desk",
+   "cover": "headphone"
+  },
+  {
+   "id": "home",
+   "name": "Home",
+   "cover": "coasters"
+  },
+  {
+   "id": "toys",
+   "name": "Toys & figures",
+   "cover": "warrior"
+  }
+ ],
+ "items": [
+  {
+   "id": "ruffle",
+   "cat": "lamps",
+   "name": "Ruffle table lamp",
+   "line": "A pleated shade on a fluted stem",
+   "price": 1799,
+   "live": true,
+   "featured": true,
+   "bg": "#5b6448",
+   "photo": "/shop-assets/img/ruffle.webp",
+   "wide": "/shop-assets/img/ruffle-wide.webp",
+   "model": {
+    "kind": "studio",
+    "id": "ruffle"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Terracotta",
+     "c": [
+      "#b7472a"
+     ]
+    },
+    {
+     "name": "Forest",
+     "c": [
+      "#23403a"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.75,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.45,
+     "len": 1.25
+    }
+   ],
+   "lamp": true,
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Pleats run the full height of the shade, so the light falls in soft stripes.",
+   "care": "Use an LED bulb up to 5 W only. The shade is plastic, so ordinary hot bulbs will soften it.",
+   "view": [
+    0,
+    7
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "keychain",
+   "cat": "gifts",
+   "name": "Name keychain",
+   "line": "Any name, two colours",
+   "price": 199,
+   "live": true,
+   "featured": true,
+   "bg": "#e2b23f",
+   "photo": "/shop-assets/img/keychain.webp",
+   "wide": "/shop-assets/img/keychain-wide.webp",
+   "model": {
+    "kind": "studio",
+    "id": "keychain"
+   },
+   "ways": [
+    {
+     "name": "Navy & ivory",
+     "c": [
+      "#1f2f4d",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Coral & ivory",
+     "c": [
+      "#e4572e",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Ivory & forest",
+     "c": [
+      "#f1ece2",
+      "#23403a"
+     ]
+    },
+    {
+     "name": "Ink & gold",
+     "c": [
+      "#232426",
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Blush & wine",
+     "c": [
+      "#e8b0a4",
+      "#7a1f35"
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "label": "Name",
+     "sample": "Ananya",
+     "max": 12
+    }
+   ],
+   "fonts": true,
+   "flatlay": true,
+   "mat": "PETG, tougher and splash-proof",
+   "about": "Raised lettering on a rounded backing, with a steel ring. Light, tough and easy to spot in a bag.",
+   "care": "Washable.",
+   "view": [
+    12,
+    10
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "benchy",
+   "cat": "toys",
+   "name": "3DBenchy",
+   "line": "The most printed little boat in the world",
+   "price": 149,
+   "live": true,
+   "featured": true,
+   "bg": "#5c9fb5",
+   "photo": "/shop-assets/img/benchy.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/benchy.json"
+   },
+   "ways": [
+    {
+     "name": "Coral",
+     "c": [
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Teal",
+     "c": [
+      "#2f7f86"
+     ]
+    },
+    {
+     "name": "Mustard",
+     "c": [
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.8,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.9,
+     "len": 1.25
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "The tugboat every maker prints first. Portholes, funnel, cargo box and all, in one piece.",
+   "care": "Small parts. Keep away from children under 3.",
+   "view": [
+    -38,
+    20
+   ],
+   "credit": {
+    "title": "3DBenchy",
+    "by": "Creative Tools",
+    "url": "https://github.com/CreativeTools/3DBenchy",
+    "licence": "public domain",
+    "licenceUrl": "https://www.nti-group.com/home/news/3dbenchy/",
+    "note": "Simplified for viewing."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "chess",
+   "cat": "toys",
+   "name": "Spheres vs cubes chess set",
+   "line": "32 pieces, two sci-fi fleets",
+   "price": 2499,
+   "live": true,
+   "featured": true,
+   "bg": "#3d4759",
+   "photo": "/shop-assets/img/chess.webp",
+   "wide": "/shop-assets/img/chess-wide.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/chess.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory vs ink",
+     "c": [
+      "#f1ece2",
+      "#232426"
+     ]
+    },
+    {
+     "name": "Coral vs navy",
+     "c": [
+      "#e4572e",
+      "#1f2f4d"
+     ]
+    },
+    {
+     "name": "Gold vs forest",
+     "c": [
+      "#d8a64e",
+      "#23403a"
+     ]
+    }
+   ],
+   "dims": "Kings stand about 7 cm tall. Bases are 2.5 to 3.3 cm wide.",
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "One side is round ships, the other is stacked cubes. You get all 32 pieces, sized for a board with squares of 38 mm or more. The board is not included. The 3D view shows one of each piece with a row of pawns.",
+   "care": "Small parts. Keep away from children under 3.",
+   "view": [
+    -28,
+    24
+   ],
+   "credit": {
+    "title": "Spheres vs. Cubes chess set",
+    "by": "Toczler",
+    "url": "https://github.com/toczler/spheres-vs-cubes-chess",
+    "licence": "MIT licence",
+    "licenceUrl": "https://github.com/toczler/spheres-vs-cubes-chess/blob/HEAD/LICENSE",
+    "note": "Simplified for viewing and recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "rex",
+   "cat": "toys",
+   "name": "Flexi Rex",
+   "line": "The classic bendy dinosaur",
+   "price": 149,
+   "live": true,
+   "featured": true,
+   "bg": "#7fa65a",
+   "photo": "/shop-assets/img/rex.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/rex.json"
+   },
+   "ways": [
+    {
+     "name": "Coral",
+     "c": [
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Teal",
+     "c": [
+      "#2f7f86"
+     ]
+    },
+    {
+     "name": "Mustard",
+     "c": [
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Navy",
+     "c": [
+      "#1f2f4d"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.8,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.8,
+     "len": 1.25
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Hinged from nose to tail, with stronger links than the classic version. Printed in one piece.",
+   "care": "Small parts. Keep away from children under 3.",
+   "view": [
+    -18,
+    14
+   ],
+   "credit": {
+    "title": "Flexi Rex with stronger links",
+    "by": "DrLex",
+    "url": "https://github.com/DrLex0/print3D-FlexiRex",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Based on ",
+    "base": {
+     "name": "Flexi Rex by Kirbs",
+     "url": "https://www.thingiverse.com/thing:1759297"
+    }
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "flip",
+   "cat": "gifts",
+   "name": "Two-name illusion",
+   "line": "One name from the left, another from the right",
+   "price": 799,
+   "live": true,
+   "featured": true,
+   "bg": "#d98d72",
+   "photo": "/shop-assets/img/flip.webp",
+   "photo2": "/shop-assets/img/flipb.webp",
+   "model": {
+    "kind": "studio",
+    "id": "flip"
+   },
+   "ways": [
+    {
+     "name": "Ivory on cocoa",
+     "c": [
+      "#f1ece2",
+      "#4a2f1f"
+     ]
+    },
+    {
+     "name": "Gold on ink",
+     "c": [
+      "#d8a64e",
+      "#232426"
+     ]
+    },
+    {
+     "name": "Wine on blush",
+     "c": [
+      "#7a1f35",
+      "#e8b0a4"
+     ]
+    },
+    {
+     "name": "Navy on ivory",
+     "c": [
+      "#1f2f4d",
+      "#f1ece2"
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "label": "First name",
+     "sample": "AARAV",
+     "max": 9
+    },
+    {
+     "label": "Second name",
+     "sample": "DIYA",
+     "max": 9
+    }
+   ],
+   "extra": {
+    "free": 5,
+    "each": 90
+   },
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Walk past it and the name changes. Made for couples, siblings and new parents. If one name is shorter, hearts fill the gap.",
+   "care": "Wipe with a dry cloth.",
+   "view": [
+    -45,
+    8
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "rocket",
+   "cat": "toys",
+   "name": "Moon rocket model",
+   "line": "A detailed SLS launch vehicle on its stand",
+   "price": 699,
+   "live": true,
+   "featured": true,
+   "bg": "#33507a",
+   "photo": "/shop-assets/img/rocket.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/rocket.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Mustard",
+     "c": [
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Coral",
+     "c": [
+      "#e4572e"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.8,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.6,
+     "len": 1.25
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Printed from NASA’s own model of the SLS Block 1, with its boosters, tanks and escape tower.",
+   "care": "The escape tower is thin. Handle by the base.",
+   "view": [
+    -24,
+    8
+   ],
+   "credit": {
+    "title": "Space Launch System (SLS) Block 1",
+    "by": "NASA",
+    "url": "https://github.com/nasa/NASA-3D-Resources",
+    "licence": "no copyright claimed",
+    "licenceUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "note": "Simplified for viewing. Independent product, not endorsed by NASA."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "octopus",
+   "cat": "toys",
+   "name": "Funny Flexi Octopus",
+   "line": "Eight wiggly arms, printed in one go",
+   "price": 199,
+   "live": true,
+   "featured": true,
+   "bg": "#e58f86",
+   "photo": "/shop-assets/img/octopus.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/octopus.json"
+   },
+   "ways": [
+    {
+     "name": "Teal",
+     "c": [
+      "#2f7f86"
+     ]
+    },
+    {
+     "name": "Mustard",
+     "c": [
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Coral",
+     "c": [
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Navy",
+     "c": [
+      "#1f2f4d"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.75,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.7,
+     "len": 1.25
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Every arm is a chain of loose links, so it flops, waves and dances straight off the printer.",
+   "care": "Small parts. Keep away from children under 3.",
+   "view": [
+    20,
+    34
+   ],
+   "credit": {
+    "title": "Funny Flexi Octopus",
+    "by": "DrLex",
+    "url": "https://github.com/DrLex0/print3d-funny-flexi-octopus",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Shown here simplified and recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "hextwist",
+   "cat": "green",
+   "name": "Hex twist vase",
+   "line": "Twisted tiles that catch the light",
+   "price": 599,
+   "live": true,
+   "featured": true,
+   "bg": "#a8742e",
+   "photo": "/shop-assets/img/hextwist.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/hextwist.json"
+   },
+   "ways": [
+    {
+     "name": "Gold",
+     "c": [
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Wine",
+     "c": [
+      "#7a1f35"
+     ]
+    },
+    {
+     "name": "Teal",
+     "c": [
+      "#2f7f86"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.75,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.5,
+     "len": 1.25
+    }
+   ],
+   "silk": [
+    0
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Every hexagon is twisted, so the surface shimmers as you walk past. Beautiful in silk filament.",
+   "care": "Best for dried stems. A water-tight inner tube can be added.",
+   "view": [
+    -10,
+    12
+   ],
+   "credit": {
+    "title": "Hex Twist surface vase",
+    "by": "DrLex",
+    "url": "https://github.com/DrLex0/print3d-hex-twist-surface-vase",
+    "home": "https://github.com/DrLex0",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "photo",
+   "cat": "gifts",
+   "name": "Photo lamp",
+   "line": "Your photo, revealed by light",
+   "price": 1199,
+   "live": true,
+   "featured": false,
+   "bg": "#6b5a4c",
+   "photo": "/shop-assets/img/photo.webp",
+   "model": {
+    "kind": "studio",
+    "id": "photo"
+   },
+   "ways": [
+    {
+     "name": "Cocoa base",
+     "c": [
+      "#4a2f1f",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Ivory base",
+     "c": [
+      "#f1ece2",
+      "#4a2f1f"
+     ]
+    },
+    {
+     "name": "Ink base",
+     "c": [
+      "#232426",
+      "#d8a64e"
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "label": "Line on the base",
+     "sample": "Goa, 2026",
+     "max": 18
+    }
+   ],
+   "lamp": true,
+   "askPhoto": true,
+   "mat": "White PLA panel, matte base",
+   "about": "A thin curved panel, carved from your photo. Plain white by day, a glowing picture by night. Faces and pets work best.",
+   "care": "Use an LED bulb up to 5 W only. The shade is plastic, so ordinary hot bulbs will soften it.",
+   "view": [
+    -10,
+    8
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "rover",
+   "cat": "toys",
+   "name": "Mars rover model kit",
+   "line": "Snap out the parts and build Curiosity",
+   "price": 899,
+   "live": true,
+   "featured": false,
+   "bg": "#b5603a",
+   "photo": "/shop-assets/img/rover.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/rover.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Stone",
+     "c": [
+      "#b9b2a6"
+     ]
+    },
+    {
+     "name": "Mustard",
+     "c": [
+      "#e0a32e"
+     ]
+    }
+   ],
+   "dims": "Parts arrive on a sheet of 19.6 × 9.7 cm.",
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "All the parts of the Curiosity rover: body, six wheels, suspension and mast. Comes flat, with NASA’s build guide linked below.",
+   "care": "For ages 12 and up. Some parts need glue.",
+   "view": [
+    -22,
+    48
+   ],
+   "credit": {
+    "title": "Curiosity Rover (Simplified)",
+    "by": "NASA",
+    "url": "https://github.com/nasa/NASA-3D-Resources",
+    "licence": "no copyright claimed",
+    "licenceUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "note": "Simplified for viewing. Independent product, not endorsed by NASA."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "gearcoaster",
+   "cat": "home",
+   "name": "Gear coaster",
+   "line": "Spin it and the gears turn inside",
+   "price": 399,
+   "live": true,
+   "featured": false,
+   "bg": "#476a62",
+   "photo": "/shop-assets/img/gearcoaster.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/gearcoaster.json"
+   },
+   "ways": [
+    {
+     "name": "Ink, ivory & coral",
+     "c": [
+      "#232426",
+      "#f1ece2",
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Navy, sky & mustard",
+     "c": [
+      "#1f2f4d",
+      "#8fb3d1",
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Wine, blush & gold",
+     "c": [
+      "#7a1f35",
+      "#e8b0a4",
+      "#d8a64e"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Four planet gears run between two discs, geared five to one with the outer ring. A coaster you will not stop fiddling with.",
+   "care": "Fits cups up to 8 cm wide. Not for very hot pans.",
+   "view": [
+    -20,
+    46
+   ],
+   "credit": {
+    "title": "Planetary Gear Coaster",
+    "by": "DrLex",
+    "url": "https://github.com/DrLex0/print3d-planetary-gear-coaster",
+    "home": "https://github.com/DrLex0",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "house",
+   "cat": "gifts",
+   "name": "House name plate",
+   "line": "Raised lettering for your front door",
+   "price": 899,
+   "live": true,
+   "featured": false,
+   "bg": "#b9ac98",
+   "photo": "/shop-assets/img/house.webp",
+   "model": {
+    "kind": "studio",
+    "id": "house"
+   },
+   "ways": [
+    {
+     "name": "Forest & gold",
+     "c": [
+      "#23403a",
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Ink & gold",
+     "c": [
+      "#232426",
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Ivory & wine",
+     "c": [
+      "#f1ece2",
+      "#7a1f35"
+     ]
+    },
+    {
+     "name": "Navy & ivory",
+     "c": [
+      "#1f2f4d",
+      "#f1ece2"
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "label": "Family name",
+     "sample": "Sharma",
+     "max": 18
+    },
+    {
+     "label": "Flat or house number",
+     "sample": "Flat 402",
+     "max": 14
+    }
+   ],
+   "silk": [
+    1
+   ],
+   "wall": true,
+   "mat": "PETG, tougher and splash-proof",
+   "about": "Thick, raised letters that stay readable from the lift. Goes up with outdoor mounting tape.",
+   "care": "Wipe with a damp cloth. Best on a covered entrance.",
+   "view": [
+    -16,
+    6
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "spiralshade",
+   "cat": "lamps",
+   "name": "Spiral lampshade",
+   "line": "Crossing ribs that glow",
+   "price": 1099,
+   "live": true,
+   "featured": false,
+   "bg": "#6a4a5c",
+   "photo": "/shop-assets/img/spiralshade.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/spiralshade.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    }
+   ],
+   "lamp": true,
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "A replacement shade for floor and table lamps. Thicker ribs cross the surface and show up when the light is on.",
+   "care": "Use an LED bulb up to 5 W only. The shade is plastic, so ordinary hot bulbs will soften it.",
+   "view": [
+    0,
+    6
+   ],
+   "credit": {
+    "title": "Rounded shade with spiral pattern",
+    "by": "CurioCraftHome",
+    "url": "https://github.com/curiocrafthome/vintage-3d-printed-lampshades",
+    "licence": "MIT licence",
+    "licenceUrl": "https://github.com/curiocrafthome/vintage-3d-printed-lampshades/blob/HEAD/LICENSE",
+    "note": "Simplified for viewing."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "wrench",
+   "cat": "desk",
+   "name": "Working wrench",
+   "line": "Prints fully assembled, and it turns",
+   "price": 349,
+   "live": true,
+   "featured": false,
+   "bg": "#c79a3a",
+   "photo": "/shop-assets/img/wrench.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/wrench.json"
+   },
+   "ways": [
+    {
+     "name": "Ink & coral",
+     "c": [
+      "#232426",
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Navy & mustard",
+     "c": [
+      "#1f2f4d",
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Stone & ink",
+     "c": [
+      "#b9b2a6",
+      "#232426"
+     ]
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "The thumb screw moves the jaw straight off the printer. A classic that people still pick up and smile at.",
+   "care": "For show and light hand-tight nuts, not for real force.",
+   "view": [
+    -22,
+    40
+   ],
+   "credit": {
+    "title": "More printable assembled wrench",
+    "by": "DrLex",
+    "url": "https://github.com/DrLex0/print3d-more-printable-assembled-wrench",
+    "home": "https://github.com/DrLex0",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Based on ",
+    "base": {
+     "name": "Fully assembled 3D printable wrench by barspin",
+     "url": "https://www.thingiverse.com/thing:139268"
+    }
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "phone",
+   "cat": "desk",
+   "name": "Phone stand",
+   "line": "The right angle for video calls",
+   "price": 299,
+   "live": true,
+   "featured": false,
+   "bg": "#9aa88f",
+   "photo": "/shop-assets/img/phone.webp",
+   "model": {
+    "kind": "studio",
+    "id": "phone"
+   },
+   "ways": [
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Coral",
+     "c": [
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Sage",
+     "c": [
+      "#8f9f80"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "A single folded ribbon that holds the phone upright or on its side, case and all.",
+   "care": "Wipe with a dry cloth.",
+   "view": [
+    30,
+    16
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "chargestand",
+   "cat": "desk",
+   "name": "Phone charging stand",
+   "line": "With a gap for the cable",
+   "price": 299,
+   "live": true,
+   "featured": false,
+   "bg": "#9aa3b5",
+   "photo": "/shop-assets/img/chargestand.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/chargestand.json"
+   },
+   "ways": [
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Terracotta",
+     "c": [
+      "#b7472a"
+     ]
+    },
+    {
+     "name": "Navy",
+     "c": [
+      "#1f2f4d"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Holds a phone or small tablet upright while the cable runs out through the cut-out.",
+   "care": "Tell us your phone and case thickness when you order.",
+   "view": [
+    -38,
+    16
+   ],
+   "credit": {
+    "title": "Customizable Smartphone Stand",
+    "by": "DrLex",
+    "url": "https://github.com/DrLex0/print3d-customizable-smartphone-holder",
+    "home": "https://github.com/DrLex0",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "ribbed",
+   "cat": "green",
+   "name": "Ribbed planter",
+   "line": "With a matching saucer",
+   "price": 549,
+   "live": true,
+   "featured": true,
+   "bg": "#c9b79c",
+   "photo": "/shop-assets/img/ribbed.webp",
+   "model": {
+    "kind": "studio",
+    "id": "ribbed"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Terracotta",
+     "c": [
+      "#b7472a",
+      "#b7472a"
+     ]
+    },
+    {
+     "name": "Sage",
+     "c": [
+      "#8f9f80",
+      "#8f9f80"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426",
+      "#b98a5c"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.65,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.6,
+     "len": 1.25
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "A deep pot with a rolled rim and a saucer that catches the overflow. The ribs hide scratches and water marks.",
+   "care": "Fine outdoors in shade. Strong afternoon sun can fade the colour.",
+   "view": [
+    10,
+    14
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "petalcup",
+   "cat": "desk",
+   "name": "Petal cup",
+   "line": "Five petals with oval windows",
+   "price": 399,
+   "live": true,
+   "featured": false,
+   "bg": "#b0566a",
+   "photo": "/shop-assets/img/petalcup.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/petalcup.json"
+   },
+   "ways": [
+    {
+     "name": "Blush",
+     "c": [
+      "#e8b0a4"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Sage",
+     "c": [
+      "#8f9f80"
+     ]
+    },
+    {
+     "name": "Wine",
+     "c": [
+      "#7a1f35"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "A flower-shaped holder for pens, brushes or make-up. Light comes through the slanted windows.",
+   "care": "Wipe with a dry cloth.",
+   "view": [
+    -16,
+    24
+   ],
+   "credit": {
+    "title": "Sloping Oval Window Petal Cup",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/petal-oval-window-cup",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "earrings",
+   "cat": "home",
+   "name": "Earring stand",
+   "line": "Four lift-off cards and a tray",
+   "price": 549,
+   "live": true,
+   "featured": false,
+   "bg": "#8d6f9c",
+   "photo": "/shop-assets/img/earrings.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/earrings.json"
+   },
+   "ways": [
+    {
+     "name": "Oak & ivory",
+     "c": [
+      "#b98a5c",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Ivory & blush",
+     "c": [
+      "#f1ece2",
+      "#e8b0a4"
+     ]
+    },
+    {
+     "name": "Ink & gold",
+     "c": [
+      "#232426",
+      "#d8a64e"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Each card holds one pair and lifts off on its own. The tray below catches backs and rings.",
+   "care": "For light earrings up to 10 cm long.",
+   "view": [
+    -26,
+    18
+   ],
+   "credit": {
+    "title": "Lift-Card Earring Holder",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/lift-card-earring-caddy",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "moon",
+   "cat": "lamps",
+   "name": "Moon lamp",
+   "line": "Craters you can feel, on a tripod stand",
+   "price": 1299,
+   "live": true,
+   "featured": true,
+   "bg": "#2f3d5c",
+   "photo": "/shop-assets/img/moon.webp",
+   "model": {
+    "kind": "studio",
+    "id": "moon"
+   },
+   "ways": [
+    {
+     "name": "Oak stand",
+     "c": [
+      "#b98a5c"
+     ]
+    },
+    {
+     "name": "Ink stand",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Ivory stand",
+     "c": [
+      "#f1ece2"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.75,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.5,
+     "len": 1.25
+    }
+   ],
+   "lamp": true,
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "The surface is thicker where the moon is darker, so the seas and craters appear when you switch it on.",
+   "care": "Use an LED bulb up to 5 W only. The shade is plastic, so ordinary hot bulbs will soften it.",
+   "view": [
+    0,
+    6
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "bracelet",
+   "cat": "gifts",
+   "name": "Spring bracelet",
+   "line": "Stretches over your hand",
+   "price": 199,
+   "live": true,
+   "featured": false,
+   "bg": "#b58fa8",
+   "photo": "/shop-assets/img/bracelet.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/bracelet.json"
+   },
+   "ways": [
+    {
+     "name": "Coral",
+     "c": [
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Navy",
+     "c": [
+      "#1f2f4d"
+     ]
+    },
+    {
+     "name": "Gold",
+     "c": [
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Teal",
+     "c": [
+      "#2f7f86"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.94,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.06,
+     "len": 1.25
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "One closed band of tiny springs. It stretches to slip on, then settles back.",
+   "care": "Stretch gently. Tell us your wrist size.",
+   "view": [
+    -20,
+    38
+   ],
+   "credit": {
+    "title": "Flex bracelet",
+    "by": "wstein",
+    "url": "https://github.com/wstein/3d-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Simplified for viewing."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "robot",
+   "cat": "toys",
+   "name": "Robot figure",
+   "line": "A desk guardian, 18 cm tall",
+   "price": 899,
+   "live": true,
+   "featured": false,
+   "bg": "#e2703a",
+   "photo": "/shop-assets/img/robot.webp",
+   "model": {
+    "kind": "studio",
+    "id": "robot"
+   },
+   "ways": [
+    {
+     "name": "Ivory & amber",
+     "c": [
+      "#f1ece2",
+      "#2b2d31",
+      "#f0b134"
+     ]
+    },
+    {
+     "name": "Forest & coral",
+     "c": [
+      "#23403a",
+      "#2b2d31",
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Navy & sky",
+     "c": [
+      "#1f2f4d",
+      "#2b2d31",
+      "#8fb3d1"
+     ]
+    }
+   ],
+   "poses": [
+    "Guard",
+    "Victory",
+    "Punch"
+   ],
+   "tag": "New",
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Shoulder armour, a glowing chest core and one fist ready. Pick a pose and we print it that way, on its own stand.",
+   "care": "A display piece. Not for children under 3.",
+   "view": [
+    20,
+    8
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "flutepot",
+   "cat": "green",
+   "name": "Fluted planter",
+   "line": "Tapered, with its own saucer",
+   "price": 499,
+   "live": true,
+   "featured": false,
+   "bg": "#7c8f6b",
+   "photo": "/shop-assets/img/flutepot.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/flutepot.json"
+   },
+   "ways": [
+    {
+     "name": "Terracotta & ivory",
+     "c": [
+      "#b7472a",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Ivory & oak",
+     "c": [
+      "#f1ece2",
+      "#b98a5c"
+     ]
+    },
+    {
+     "name": "Forest & gold",
+     "c": [
+      "#23403a",
+      "#d8a64e"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.7,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.5,
+     "len": 1.25
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "Fine flutes from rim to base, and a saucer to catch the water.",
+   "care": "Keep out of strong afternoon sun.",
+   "view": [
+    -10,
+    16
+   ],
+   "credit": {
+    "title": "Tapered Fluted Planter with Saucer",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/taper-flute-planter-saucer",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Simplified for viewing."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "ripple",
+   "cat": "lamps",
+   "name": "Ripple lamp",
+   "line": "A tall lantern with a slow wave",
+   "price": 1499,
+   "live": true,
+   "featured": false,
+   "bg": "#7a4a3a",
+   "photo": "/shop-assets/img/ripple.webp",
+   "model": {
+    "kind": "studio",
+    "id": "ripple"
+   },
+   "ways": [
+    {
+     "name": "Oak base",
+     "c": [
+      "#b98a5c"
+     ]
+    },
+    {
+     "name": "Ink base",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Ivory base",
+     "c": [
+      "#f1ece2"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.75,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.45,
+     "len": 1.25
+    }
+   ],
+   "lamp": true,
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Twenty-six ripples bend as they climb. Warm enough for a bedside, bright enough for a reading corner.",
+   "care": "Use an LED bulb up to 5 W only. The shade is plastic, so ordinary hot bulbs will soften it.",
+   "view": [
+    4,
+    8
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "honeycomb",
+   "cat": "desk",
+   "name": "Honeycomb organiser",
+   "line": "Hexagon cells for pens and tools",
+   "price": 449,
+   "live": true,
+   "featured": false,
+   "bg": "#7a4e2a",
+   "photo": "/shop-assets/img/honeycomb.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/honeycomb.json"
+   },
+   "ways": [
+    {
+     "name": "Mustard",
+     "c": [
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "A cluster of open cells for pens, brushes, batteries or craft tools.",
+   "care": "Wipe with a dry cloth.",
+   "view": [
+    -24,
+    34
+   ],
+   "credit": {
+    "title": "Honeycomb Compartment Tray",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/honeycomb-organizer",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "moontile",
+   "cat": "home",
+   "name": "Moon surface tile",
+   "line": "Real craters from the far side",
+   "price": 349,
+   "live": true,
+   "featured": false,
+   "bg": "#4a5168",
+   "photo": "/shop-assets/img/moontile.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/moontile.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Stone",
+     "c": [
+      "#b9b2a6"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 1,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1.5,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 2.2,
+     "len": 1.25
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "A square of the Moon’s far side, raised from NASA map data. Keep it on a desk or join a few on a wall.",
+   "care": "Wipe with a dry cloth.",
+   "view": [
+    -24,
+    42
+   ],
+   "credit": {
+    "title": "Moon (far side)",
+    "by": "NASA",
+    "url": "https://github.com/nasa/NASA-3D-Resources",
+    "licence": "no copyright claimed",
+    "licenceUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "note": "Simplified for viewing. Independent product, not endorsed by NASA."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "astronaut",
+   "cat": "toys",
+   "name": "Astronaut figure",
+   "line": "Waving from a small moon",
+   "price": 899,
+   "live": true,
+   "featured": false,
+   "bg": "#2c4a78",
+   "photo": "/shop-assets/img/astronaut.webp",
+   "model": {
+    "kind": "studio",
+    "id": "astronaut"
+   },
+   "ways": [
+    {
+     "name": "Mission white",
+     "c": [
+      "#f4f1ea",
+      "#e4572e",
+      "#3d4a5c",
+      "#b9b2a6"
+     ]
+    },
+    {
+     "name": "Marigold",
+     "c": [
+      "#e0a32e",
+      "#f1ece2",
+      "#1f2f4d",
+      "#b9b2a6"
+     ]
+    },
+    {
+     "name": "Blush",
+     "c": [
+      "#e8b0a4",
+      "#7a1f35",
+      "#3d4a5c",
+      "#f1ece2"
+     ]
+    }
+   ],
+   "poses": [
+    "Wave",
+    "Cheer",
+    "Hands on hips"
+   ],
+   "tag": "New",
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Mirrored visor, life-support pack and a cratered base. Pick a pose and we print it that way.",
+   "care": "A display piece. Not for children under 3.",
+   "view": [
+    -14,
+    8
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "petaltray",
+   "cat": "home",
+   "name": "Petal tray",
+   "line": "A flower of little compartments",
+   "price": 399,
+   "live": true,
+   "featured": false,
+   "bg": "#d9a441",
+   "photo": "/shop-assets/img/petaltray.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/petaltray.json"
+   },
+   "ways": [
+    {
+     "name": "Coral",
+     "c": [
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Teal",
+     "c": [
+      "#2f7f86"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Six wells for mukhwas, beads, pins or keys.",
+   "care": "If you serve food in it, use a liner. Printed surfaces are hard to clean fully.",
+   "view": [
+    -14,
+    46
+   ],
+   "credit": {
+    "title": "Petal Center Supply Sorting Box",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/petal-sorting-tray",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "om",
+   "cat": "festive",
+   "name": "Om mandala wall art",
+   "line": "Two layers, made to be lit from behind",
+   "price": 1299,
+   "live": true,
+   "featured": false,
+   "bg": "#8c3b2c",
+   "photo": "/shop-assets/img/om.webp",
+   "model": {
+    "kind": "studio",
+    "id": "om"
+   },
+   "ways": [
+    {
+     "name": "Cocoa & gold",
+     "c": [
+      "#3a1511",
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Ivory & gold",
+     "c": [
+      "#f1ece2",
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Navy & gold",
+     "c": [
+      "#1f2f4d",
+      "#d8a64e"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.7,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.7,
+     "len": 1.25
+    }
+   ],
+   "silk": [
+    1
+   ],
+   "wall": true,
+   "mat": "Matte PLA with silk-finish linework",
+   "about": "Lotus petals in fine raised lines around a bold Om. Leaves room behind for a stick-on LED strip.",
+   "care": "Dust with a soft brush.",
+   "view": [
+    14,
+    2
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "marstile",
+   "cat": "home",
+   "name": "Mars canyon tile",
+   "line": "Valles Marineris in relief",
+   "price": 349,
+   "live": true,
+   "featured": false,
+   "bg": "#8f4a33",
+   "photo": "/shop-assets/img/marstile.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/marstile.json"
+   },
+   "ways": [
+    {
+     "name": "Terracotta",
+     "c": [
+      "#b7472a"
+     ]
+    },
+    {
+     "name": "Cocoa",
+     "c": [
+      "#4a2f1f"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 1,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1.5,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 2.2,
+     "len": 1.25
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "The largest canyon in the solar system, shrunk to fit your hand.",
+   "care": "Wipe with a dry cloth.",
+   "view": [
+    -24,
+    42
+   ],
+   "credit": {
+    "title": "Mars - Valles Marineris (C)",
+    "by": "NASA",
+    "url": "https://github.com/nasa/NASA-3D-Resources",
+    "licence": "no copyright claimed",
+    "licenceUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "note": "Simplified for viewing. Independent product, not endorsed by NASA."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "carousel",
+   "cat": "desk",
+   "name": "Spinning organiser",
+   "line": "Six wedges on a turning base",
+   "price": 749,
+   "live": true,
+   "featured": false,
+   "bg": "#5d5a8c",
+   "photo": "/shop-assets/img/carousel.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/carousel.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory & coral",
+     "c": [
+      "#f1ece2",
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Ink & gold",
+     "c": [
+      "#232426",
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Sage & ivory",
+     "c": [
+      "#8f9f80",
+      "#f1ece2"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Everything on your desk within a quarter turn. The drum lifts off the base for cleaning.",
+   "care": "Wipe with a dry cloth.",
+   "view": [
+    -20,
+    36
+   ],
+   "credit": {
+    "title": "Radial Rotating Divided Box",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/radial-carousel",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "lotus",
+   "cat": "festive",
+   "name": "Lotus tealight holder",
+   "line": "Three rows of open petals",
+   "price": 299,
+   "live": true,
+   "featured": false,
+   "bg": "#3d2a52",
+   "photo": "/shop-assets/img/lotus.webp",
+   "model": {
+    "kind": "studio",
+    "id": "lotus"
+   },
+   "ways": [
+    {
+     "name": "Rose",
+     "c": [
+      "#e88aa0",
+      "#f6c3c8"
+     ]
+    },
+    {
+     "name": "Marigold",
+     "c": [
+      "#f0b04a",
+      "#f8d996"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2",
+      "#f1ece2"
+     ]
+    }
+   ],
+   "glow": true,
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "The inner petals are thin enough to glow. Lovely in a row on the window sill or around a rangoli.",
+   "care": "For LED tealights only. Never put a real flame inside a plastic print.",
+   "view": [
+    0,
+    26
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "opener",
+   "cat": "home",
+   "name": "Bottle opener",
+   "line": "All plastic, no metal insert",
+   "price": 179,
+   "live": true,
+   "featured": false,
+   "bg": "#77924f",
+   "photo": "/shop-assets/img/opener.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/opener.json"
+   },
+   "ways": [
+    {
+     "name": "Coral",
+     "c": [
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Teal",
+     "c": [
+      "#2f7f86"
+     ]
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "A curved lever with a ribbed grip that pops a crown cap. The hole takes a key ring.",
+   "care": "Get a good grip on the cap before you lift.",
+   "view": [
+    -20,
+    48
+   ],
+   "credit": {
+    "title": "Fully 3D Printed Compact Bottle Opener",
+    "by": "DrLex",
+    "url": "https://github.com/DrLex0/print3d-fully-printed-bottle-opener",
+    "home": "https://github.com/DrLex0",
+    "licence": "CC BY-SA 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "warrior",
+   "cat": "toys",
+   "name": "Fort warrior figure",
+   "line": "Turban, talwar and dhal",
+   "price": 999,
+   "live": true,
+   "featured": true,
+   "bg": "#c9973a",
+   "photo": "/shop-assets/img/warrior.webp",
+   "model": {
+    "kind": "studio",
+    "id": "warrior"
+   },
+   "ways": [
+    {
+     "name": "Crimson & gold",
+     "c": [
+      "#9c2b2b",
+      "#dcae55",
+      "#a86b43",
+      "#2a1d18",
+      "#23576a"
+     ]
+    },
+    {
+     "name": "Teal & gold",
+     "c": [
+      "#2f7f86",
+      "#dcae55",
+      "#a86b43",
+      "#2a1d18",
+      "#7a1f35"
+     ]
+    },
+    {
+     "name": "Saffron & gold",
+     "c": [
+      "#e08a2c",
+      "#dcae55",
+      "#a86b43",
+      "#2a1d18",
+      "#23403a"
+     ]
+    }
+   ],
+   "poses": [
+    "Ready",
+    "Charge",
+    "Sword forward"
+   ],
+   "silk": [
+    1
+   ],
+   "tag": "New",
+   "mat": "Matte PLA with silk-finish armour",
+   "about": "An original character inspired by the guards of old hill forts, with a wrapped turban, curved sword and studded shield. Pick a pose and we print it that way.",
+   "care": "A display piece. The sword tip is thin, so keep it away from small children.",
+   "view": [
+    14,
+    8
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "hexcup",
+   "cat": "green",
+   "name": "Faceted vase",
+   "line": "A crisp field of triangles",
+   "price": 399,
+   "live": true,
+   "featured": false,
+   "bg": "#3f6f77",
+   "photo": "/shop-assets/img/hexcup.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/hexcup.json"
+   },
+   "ways": [
+    {
+     "name": "Coral",
+     "c": [
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Gold",
+     "c": [
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Navy",
+     "c": [
+      "#1f2f4d"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.8,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.5,
+     "len": 1.25
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Folded like paper, printed in one continuous line. Good for stems, pens or brushes.",
+   "care": "Best for dried stems and pens.",
+   "view": [
+    -10,
+    16
+   ],
+   "credit": {
+    "title": "Hex surface vase",
+    "by": "DrLex",
+    "url": "https://github.com/DrLex0/print3d-hex-surface-vase",
+    "home": "https://github.com/DrLex0",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "headphone",
+   "cat": "desk",
+   "name": "Headphone stand",
+   "line": "One continuous curve with a wide rest",
+   "price": 799,
+   "live": true,
+   "featured": false,
+   "bg": "#d7cfc2",
+   "photo": "/shop-assets/img/headphone.webp",
+   "model": {
+    "kind": "studio",
+    "id": "headphone"
+   },
+   "ways": [
+    {
+     "name": "Terracotta",
+     "c": [
+      "#b7472a"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Sage",
+     "c": [
+      "#8f9f80"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "The rounded top spreads the weight so the headband keeps its shape. The wide foot keeps it from tipping.",
+   "care": "Wipe with a dry cloth.",
+   "view": [
+    -52,
+    10
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "slantshade",
+   "cat": "lamps",
+   "name": "Slant lampshade",
+   "line": "A clean cone with an angled rim",
+   "price": 899,
+   "live": true,
+   "featured": false,
+   "bg": "#5a5f3d",
+   "photo": "/shop-assets/img/slantshade.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/slantshade.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    }
+   ],
+   "lamp": true,
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "A mid-century shape for floor lamps that lost their old fabric shade. Send us the size of your fitting and we match the collar.",
+   "care": "Use an LED bulb up to 5 W only. The shade is plastic, so ordinary hot bulbs will soften it.",
+   "view": [
+    -20,
+    6
+   ],
+   "credit": {
+    "title": "Asymmetrically cut shade",
+    "by": "CurioCraftHome",
+    "url": "https://github.com/curiocrafthome/vintage-3d-printed-lampshades",
+    "licence": "MIT licence",
+    "licenceUrl": "https://github.com/curiocrafthome/vintage-3d-printed-lampshades/blob/HEAD/LICENSE",
+    "note": "Shown as designed."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "necklaces",
+   "cat": "home",
+   "name": "Necklace stand",
+   "line": "Two rows, so nothing tangles",
+   "price": 599,
+   "live": true,
+   "featured": false,
+   "bg": "#4d7a80",
+   "photo": "/shop-assets/img/necklaces.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/necklaces.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Wine",
+     "c": [
+      "#7a1f35"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Gold",
+     "c": [
+      "#d8a64e"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Notches at two heights keep chains apart, with a tray underneath for rings and studs.",
+   "care": "Wipe with a dry cloth.",
+   "view": [
+    -28,
+    18
+   ],
+   "credit": {
+    "title": "Necklace Two-Height Comb Box",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/necklace-notch-caddy",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "topper",
+   "cat": "gifts",
+   "name": "Cake topper",
+   "line": "Name and message in two layers",
+   "price": 349,
+   "live": true,
+   "featured": false,
+   "bg": "#e7bcb6",
+   "photo": "/shop-assets/img/topper.webp",
+   "model": {
+    "kind": "studio",
+    "id": "topper"
+   },
+   "ways": [
+    {
+     "name": "Wine & gold",
+     "c": [
+      "#7a1f35",
+      "#f3cf8d"
+     ]
+    },
+    {
+     "name": "Ivory & gold",
+     "c": [
+      "#f1ece2",
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Navy & ivory",
+     "c": [
+      "#1f2f4d",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Ivory & coral",
+     "c": [
+      "#f1ece2",
+      "#e4572e"
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "label": "Name",
+     "sample": "Myra",
+     "max": 14
+    },
+    {
+     "label": "Message",
+     "sample": "Happy birthday",
+     "max": 18
+    }
+   ],
+   "silk": [
+    1
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Stands tall in the photos and comes home as a keepsake.",
+   "care": "Wrap the sticks before they go into the cake. Printed plastic is not food-grade.",
+   "view": [
+    -12,
+    6
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "earcase",
+   "cat": "desk",
+   "name": "Earphone case",
+   "line": "Snaps shut, no loose wires",
+   "price": 299,
+   "live": true,
+   "featured": false,
+   "bg": "#c97a5f",
+   "photo": "/shop-assets/img/earcase.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/earcase.json"
+   },
+   "ways": [
+    {
+     "name": "Navy & coral",
+     "c": [
+      "#1f2f4d",
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Ink & mustard",
+     "c": [
+      "#232426",
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Teal & ivory",
+     "c": [
+      "#2f7f86",
+      "#f1ece2"
+     ]
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "Wrap wired earphones around the inside and close the lid. The two halves snap together at the hinge.",
+   "care": "Wipe with a dry cloth.",
+   "view": [
+    -30,
+    38
+   ],
+   "credit": {
+    "title": "Protective case for earphones",
+    "by": "DrLex",
+    "url": "https://github.com/DrLex0/print3D-hinged-earphones-case",
+    "home": "https://github.com/DrLex0",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Based on ",
+    "base": {
+     "name": "Hinged Case for Earphones by yyh1002",
+     "url": "https://www.thingiverse.com/thing:2548489"
+    }
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "eggs",
+   "cat": "home",
+   "name": "Stacking egg trays",
+   "line": "Two tiers, twelve eggs",
+   "price": 799,
+   "live": true,
+   "featured": false,
+   "bg": "#a9b8a4",
+   "photo": "/shop-assets/img/eggs.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/eggs.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Mustard",
+     "c": [
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Sage",
+     "c": [
+      "#8f9f80"
+     ]
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "Curved pockets hold each egg upright, and the tiers lift apart.",
+   "care": "Wash by hand in cool water.",
+   "view": [
+    -28,
+    22
+   ],
+   "credit": {
+    "title": "Curved Egg Pocket Stacking Trays",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/egg-cradle-stack",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Simplified for viewing."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "bubble",
+   "cat": "green",
+   "name": "Bubble vase",
+   "line": "For dried stems and pampas",
+   "price": 849,
+   "live": true,
+   "featured": false,
+   "bg": "#e8c9b0",
+   "photo": "/shop-assets/img/bubble.webp",
+   "model": {
+    "kind": "studio",
+    "id": "bubble"
+   },
+   "ways": [
+    {
+     "name": "Terracotta",
+     "c": [
+      "#b7472a"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Mustard",
+     "c": [
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Navy",
+     "c": [
+      "#1f2f4d"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.7,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.5,
+     "len": 1.25
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Rows of soft bubbles that catch the light differently all day.",
+   "care": "Made for dried flowers. Use a glass insert for fresh ones.",
+   "view": [
+    -6,
+    8
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "starmag",
+   "cat": "home",
+   "name": "Star fridge magnet",
+   "line": "One star inside another",
+   "price": 149,
+   "live": true,
+   "featured": false,
+   "bg": "#3b4a7a",
+   "photo": "/shop-assets/img/starmag.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/starmag.json"
+   },
+   "ways": [
+    {
+     "name": "Gold & coral",
+     "c": [
+      "#d8a64e",
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Ivory & navy",
+     "c": [
+      "#f1ece2",
+      "#1f2f4d"
+     ]
+    },
+    {
+     "name": "Teal & mustard",
+     "c": [
+      "#2f7f86",
+      "#e0a32e"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Star rings sit inside each other around a solid centre, with a small handle to pull it off the fridge.",
+   "care": "Contains a magnet. Keep away from small children.",
+   "view": [
+    -20,
+    44
+   ],
+   "credit": {
+    "title": "Star Fridget",
+    "by": "wstein",
+    "url": "https://github.com/wstein/3d-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "heart",
+   "cat": "gifts",
+   "name": "Heart keepsake box",
+   "line": "Three little compartments inside",
+   "price": 499,
+   "live": true,
+   "featured": false,
+   "bg": "#e9b7b4",
+   "photo": "/shop-assets/img/heart.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/heart.json"
+   },
+   "ways": [
+    {
+     "name": "Wine & blush",
+     "c": [
+      "#7a1f35",
+      "#f1c9c4"
+     ]
+    },
+    {
+     "name": "Ivory & coral",
+     "c": [
+      "#f1ece2",
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Navy & gold",
+     "c": [
+      "#1f2f4d",
+      "#d8a64e"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "A lidded box for jewellery and small keepsakes.",
+   "care": "The lid rests in place and has no latch.",
+   "view": [
+    -20,
+    34
+   ],
+   "credit": {
+    "title": "Heart-Shaped Zoned Box",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/heart-keepsake-box",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "shelltray",
+   "cat": "home",
+   "name": "Shell tray",
+   "line": "A scallop for rings and keys",
+   "price": 349,
+   "live": true,
+   "featured": false,
+   "bg": "#c9766b",
+   "photo": "/shop-assets/img/shelltray.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/shelltray.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Blush",
+     "c": [
+      "#e8b0a4"
+     ]
+    },
+    {
+     "name": "Sky",
+     "c": [
+      "#8fb3d1"
+     ]
+    },
+    {
+     "name": "Gold",
+     "c": [
+      "#d8a64e"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Fanned compartments with a long front section for watches and glasses.",
+   "care": "Wipe with a dry cloth.",
+   "view": [
+    0,
+    46
+   ],
+   "credit": {
+    "title": "Scallop Supply Compartment Box",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/shell-fan-tray",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "organizer",
+   "cat": "desk",
+   "name": "Desk organiser set",
+   "line": "Base, two trays and a pen cup",
+   "price": 899,
+   "live": true,
+   "featured": false,
+   "bg": "#e9dfce",
+   "photo": "/shop-assets/img/organizer.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/organizer.json"
+   },
+   "ways": [
+    {
+     "name": "Retro",
+     "c": [
+      "#20324d",
+      "#e2703a",
+      "#f3e8d4",
+      "#2f8583"
+     ]
+    },
+    {
+     "name": "Forest",
+     "c": [
+      "#23403a",
+      "#f1ece2",
+      "#8f9f80",
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426",
+      "#b9b2a6",
+      "#f1ece2",
+      "#e4572e"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Trays lift out one at a time, so you can take what you need to the sofa and drop it back.",
+   "care": "Washable.",
+   "view": [
+    -24,
+    30
+   ],
+   "credit": {
+    "title": "Modular desk organizer",
+    "by": "Mint",
+    "url": "https://github.com/mintdotgg/free-3d-models",
+    "licence": "CC0, public domain",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "note": ""
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "tissue",
+   "cat": "home",
+   "name": "Fluted tissue box",
+   "line": "Hides the cardboard, lifts off to refill",
+   "price": 899,
+   "live": true,
+   "featured": false,
+   "bg": "#c98f7c",
+   "photo": "/shop-assets/img/tissue.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/tissue.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory & oak",
+     "c": [
+      "#f1ece2",
+      "#b98a5c"
+     ]
+    },
+    {
+     "name": "Sage & ivory",
+     "c": [
+      "#8f9f80",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426",
+      "#232426"
+     ]
+    },
+    {
+     "name": "Wine & blush",
+     "c": [
+      "#7a1f35",
+      "#e8b0a4"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Soft vertical grooves and a rounded slot. Inside space is 21 by 12 by 9 cm, so check it against your usual pack.",
+   "care": "Wipe with a dry cloth.",
+   "view": [
+    -26,
+    22
+   ],
+   "credit": {
+    "title": "Round Recessed Groove Tissue Box",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/fluted-tissue-case",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "clamp",
+   "cat": "home",
+   "name": "Spring clips",
+   "line": "For bags, cables and washing lines",
+   "price": 129,
+   "live": true,
+   "featured": false,
+   "bg": "#d7a0a5",
+   "photo": "/shop-assets/img/clamp.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/clamp.json"
+   },
+   "ways": [
+    {
+     "name": "Teal",
+     "c": [
+      "#2f7f86"
+     ]
+    },
+    {
+     "name": "Coral",
+     "c": [
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Mustard",
+     "c": [
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "The body is the spring, so there is no metal to rust. Zigzag jaws hold thin things well. Price is per clip.",
+   "care": "Not for heavy loads.",
+   "view": [
+    -20,
+    50
+   ],
+   "credit": {
+    "title": "Mini clamp or clothespin",
+    "by": "DrLex",
+    "url": "https://github.com/DrLex0/print3d-mini-clamp",
+    "home": "https://github.com/DrLex0",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "puzzle",
+   "cat": "gifts",
+   "name": "Name puzzle",
+   "line": "A first puzzle with their own name",
+   "price": 749,
+   "live": true,
+   "featured": false,
+   "bg": "#9cc3c9",
+   "photo": "/shop-assets/img/puzzle.webp",
+   "model": {
+    "kind": "studio",
+    "id": "puzzle"
+   },
+   "ways": [
+    {
+     "name": "Brights",
+     "c": [
+      "#f1ece2",
+      "#e4572e",
+      "#e0a32e",
+      "#2f7f86",
+      "#d9648a",
+      "#4b6cb7"
+     ]
+    },
+    {
+     "name": "Earth",
+     "c": [
+      "#b98a5c",
+      "#f1ece2",
+      "#b7472a",
+      "#8f9f80",
+      "#e0a32e",
+      "#4a2f1f"
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "label": "Name",
+     "sample": "KABIR",
+     "max": 9
+    }
+   ],
+   "extra": {
+    "free": 5,
+    "each": 80
+   },
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Chunky letters drop into their own slots. Every piece has rounded edges.",
+   "care": "For ages 3 and up, with an adult nearby. Small letters can be a choking risk.",
+   "view": [
+    6,
+    40
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "shubh",
+   "cat": "festive",
+   "name": "Shubh Labh hangings",
+   "line": "A pair, with bells",
+   "price": 499,
+   "live": true,
+   "featured": false,
+   "bg": "#e3a93b",
+   "photo": "/shop-assets/img/shubh.webp",
+   "model": {
+    "kind": "studio",
+    "id": "shubh"
+   },
+   "ways": [
+    {
+     "name": "Red & gold",
+     "c": [
+      "#a3262a",
+      "#f6d27a"
+     ]
+    },
+    {
+     "name": "Forest & gold",
+     "c": [
+      "#23403a",
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Ivory & red",
+     "c": [
+      "#f1ece2",
+      "#a3262a"
+     ]
+    }
+   ],
+   "silk": [
+    1
+   ],
+   "wall": true,
+   "mat": "Matte PLA with silk-finish lettering",
+   "about": "For either side of the door. Light enough for a small hook or a strip of tape.",
+   "care": "Dust with a soft brush.",
+   "view": [
+    -14,
+    2
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "diamond",
+   "cat": "green",
+   "name": "Faceted planter",
+   "line": "Sharp angles for succulents",
+   "price": 399,
+   "live": true,
+   "featured": false,
+   "bg": "#b9573a",
+   "photo": "/shop-assets/img/diamond.webp",
+   "model": {
+    "kind": "studio",
+    "id": "diamond"
+   },
+   "ways": [
+    {
+     "name": "Forest",
+     "c": [
+      "#23403a"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Mustard",
+     "c": [
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Sky",
+     "c": [
+      "#8fb3d1"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.7,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.5,
+     "len": 1.25
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "Flat faces that shift from light to dark as you walk around it.",
+   "care": "Add a layer of pebbles at the bottom for drainage.",
+   "view": [
+    14,
+    14
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "coasters",
+   "cat": "home",
+   "name": "Mandala coasters",
+   "line": "Set of five in a holder",
+   "price": 599,
+   "live": true,
+   "featured": false,
+   "bg": "#476a5d",
+   "photo": "/shop-assets/img/coasters.webp",
+   "model": {
+    "kind": "studio",
+    "id": "coasters"
+   },
+   "ways": [
+    {
+     "name": "Ivory & terracotta",
+     "c": [
+      "#f1ece2",
+      "#b7472a",
+      "#4a2f1f"
+     ]
+    },
+    {
+     "name": "Ink & gold",
+     "c": [
+      "#232426",
+      "#d8a64e",
+      "#232426"
+     ]
+    },
+    {
+     "name": "Sage & ivory",
+     "c": [
+      "#8f9f80",
+      "#f1ece2",
+      "#23403a"
+     ]
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "The pattern is a separate colour, printed into the surface, so it will not peel.",
+   "care": "Hand wash. Fine with hot tea, not with a pan off the stove.",
+   "view": [
+    14,
+    28
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "jali",
+   "cat": "lamps",
+   "name": "Jali lantern",
+   "line": "Star-cut walls that scatter light",
+   "price": 899,
+   "live": true,
+   "featured": false,
+   "bg": "#5a2436",
+   "photo": "/shop-assets/img/jali.webp",
+   "model": {
+    "kind": "studio",
+    "id": "jali"
+   },
+   "ways": [
+    {
+     "name": "Antique gold",
+     "c": [
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    }
+   ],
+   "silk": [
+    0
+   ],
+   "glow": true,
+   "mat": "Silk-finish PLA",
+   "about": "Six walls cut with the eight-point star of old stone jalis. Throws a pattern across the table.",
+   "care": "For LED tealights only. Never put a real flame inside a plastic print.",
+   "view": [
+    16,
+    12
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "jar",
+   "cat": "home",
+   "name": "Bolster jar",
+   "line": "A curvy pot with a lift-off lid",
+   "price": 699,
+   "live": true,
+   "featured": false,
+   "bg": "#d9a94a",
+   "photo": "/shop-assets/img/jar.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/jar.json"
+   },
+   "ways": [
+    {
+     "name": "Terracotta & ivory",
+     "c": [
+      "#b7472a",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Forest & gold",
+     "c": [
+      "#23403a",
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Blush & wine",
+     "c": [
+      "#e8b0a4",
+      "#7a1f35"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "For wrapped sweets, hair ties, keys and everything else that needs a home.",
+   "care": "Not food-grade. Wrapped sweets only.",
+   "view": [
+    12,
+    16
+   ],
+   "credit": {
+    "title": "Double Bolster Lift-Off Jar",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/double-bolster-lift-jar",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "keys",
+   "cat": "home",
+   "name": "Key holder",
+   "line": "Five hooks and your own word",
+   "price": 599,
+   "live": true,
+   "featured": false,
+   "bg": "#c7d0c4",
+   "photo": "/shop-assets/img/keys.webp",
+   "model": {
+    "kind": "studio",
+    "id": "keys"
+   },
+   "ways": [
+    {
+     "name": "Ivory & terracotta",
+     "c": [
+      "#f1ece2",
+      "#b7472a"
+     ]
+    },
+    {
+     "name": "Forest & ivory",
+     "c": [
+      "#23403a",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Navy & mustard",
+     "c": [
+      "#1f2f4d",
+      "#e0a32e"
+     ]
+    }
+   ],
+   "fields": [
+    {
+     "label": "Word",
+     "sample": "Home",
+     "max": 14
+    }
+   ],
+   "wall": true,
+   "mat": "PETG, tougher and splash-proof",
+   "about": "A little house by the door with space for everyone’s keys. Goes up with heavy-duty tape.",
+   "care": "Holds everyday keys, not bags.",
+   "view": [
+    -14,
+    6
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "remote",
+   "cat": "home",
+   "name": "Remote holder",
+   "line": "Three remotes and a tray for keys",
+   "price": 649,
+   "live": true,
+   "featured": false,
+   "bg": "#5d7f8c",
+   "photo": "/shop-assets/img/remote.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/remote.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Sage",
+     "c": [
+      "#8f9f80"
+     ]
+    },
+    {
+     "name": "Oak",
+     "c": [
+      "#b98a5c"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "TV, AC and set-top box, standing where you can see them. Each slot is 6.5 cm wide.",
+   "care": "Wipe with a dry cloth.",
+   "view": [
+    -24,
+    24
+   ],
+   "credit": {
+    "title": "Crescent Pattern Remote Valet",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/crescent-remote-valet",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "twist",
+   "cat": "green",
+   "name": "Twist vase",
+   "line": "Six folds, one slow turn",
+   "price": 799,
+   "live": true,
+   "featured": false,
+   "bg": "#6f8f8a",
+   "photo": "/shop-assets/img/twist.webp",
+   "model": {
+    "kind": "studio",
+    "id": "twist"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Blush",
+     "c": [
+      "#e8b0a4"
+     ]
+    },
+    {
+     "name": "Forest",
+     "c": [
+      "#23403a"
+     ]
+    },
+    {
+     "name": "Terracotta",
+     "c": [
+      "#b7472a"
+     ]
+    }
+   ],
+   "sizes": [
+    {
+     "name": "Small",
+     "k": 0.7,
+     "len": 0.8
+    },
+    {
+     "name": "Medium",
+     "k": 1,
+     "len": 1
+    },
+    {
+     "name": "Large",
+     "k": 1.5,
+     "len": 1.25
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Reads as fabric from across the room. Looks good empty too.",
+   "care": "Made for dried flowers. Use a glass insert for fresh ones.",
+   "view": [
+    8,
+    7
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "cable",
+   "cat": "desk",
+   "name": "Cable keeper",
+   "line": "Five cables that stay put",
+   "price": 199,
+   "live": true,
+   "featured": false,
+   "bg": "#4d6f8f",
+   "photo": "/shop-assets/img/cable.webp",
+   "model": {
+    "kind": "studio",
+    "id": "cable"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Coral",
+     "c": [
+      "#e4572e"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Press the cable in from the top. It stops chargers sliding behind the desk.",
+   "care": "Comes with a strip of tape for the base.",
+   "view": [
+    -18,
+    34
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "xo",
+   "cat": "toys",
+   "name": "Noughts & crosses",
+   "line": "A coffee-table game with chunky pieces",
+   "price": 449,
+   "live": true,
+   "featured": false,
+   "bg": "#e07a4f",
+   "photo": "/shop-assets/img/xo.webp",
+   "model": {
+    "kind": "studio",
+    "id": "xo"
+   },
+   "ways": [
+    {
+     "name": "Ivory, forest, mustard",
+     "c": [
+      "#f1ece2",
+      "#23403a",
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Navy, ivory, coral",
+     "c": [
+      "#1f2f4d",
+      "#f1ece2",
+      "#e4572e"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Pieces sit in soft-edged wells, so a bump does not end the game.",
+   "care": "Small parts. Not for children under 3.",
+   "view": [
+    16,
+    40
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "soap",
+   "cat": "home",
+   "name": "Wave soap dish",
+   "line": "Drains, so the bar lasts longer",
+   "price": 249,
+   "live": true,
+   "featured": false,
+   "bg": "#a9c6bd",
+   "photo": "/shop-assets/img/soap.webp",
+   "model": {
+    "kind": "studio",
+    "id": "soap"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Sage",
+     "c": [
+      "#8f9f80"
+     ]
+    },
+    {
+     "name": "Blush",
+     "c": [
+      "#e8b0a4"
+     ]
+    },
+    {
+     "name": "Navy",
+     "c": [
+      "#1f2f4d"
+     ]
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "Wavy slats lift the bar out of the water. Nothing to scrub around.",
+   "care": "Rinse under the tap.",
+   "view": [
+    20,
+    32
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "tops",
+   "cat": "toys",
+   "name": "Spinning tops",
+   "line": "Set of three",
+   "price": 249,
+   "live": true,
+   "featured": false,
+   "bg": "#8fb3d1",
+   "photo": "/shop-assets/img/tops.webp",
+   "model": {
+    "kind": "studio",
+    "id": "tops"
+   },
+   "ways": [
+    {
+     "name": "Brights",
+     "c": [
+      "#e4572e",
+      "#e0a32e",
+      "#23403a"
+     ]
+    },
+    {
+     "name": "Pastels",
+     "c": [
+      "#e8b0a4",
+      "#8fb3d1",
+      "#8f9f80"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Three shapes, three ways to spin. A small lattu for desks and bored cousins.",
+   "care": "Not for children under 3.",
+   "view": [
+    8,
+    20
+   ],
+   "updatedAt": "2026-12-27T00:00:00.000Z",
+   "addedAt": "2026-12-27T00:00:00.000Z"
+  }
+ ]
+}

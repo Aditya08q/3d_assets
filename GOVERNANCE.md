@@ -56,7 +56,8 @@ Full reasoning: [`SECURITY.md`](SECURITY.md) and [`AI-GUIDELINES.md`](AI-GUIDELI
 │       ├── gitignore-guard.yml
 │       └── dast-zap.yml        ← ZAP baseline vs staging (manual until P1)
 ├── docs/
-│   └── site.md                 ← the website component: structure, features, deploy headers
+│   ├── site.md                 ← the website component: structure, features, deploy headers
+│   └── shop.md                 ← the 3D print shop and its admin panel
 ├── scripts/
 │   ├── check_site.py           ← site SAST policy (no external origins, XSS taint, eval, client-side keys)
 │   ├── gitleaks-precommit.sh
@@ -64,7 +65,11 @@ Full reasoning: [`SECURITY.md`](SECURITY.md) and [`AI-GUIDELINES.md`](AI-GUIDELI
 ├── tests/
 │   └── test_site_policy.py     ← security-invariant tests (stdlib unittest)
 └── web/                        ← the website: Next.js (App Router) + React + TypeScript
-    ├── app/                    ← layout.tsx (fonts, <html>), page.tsx (composes sections), globals.css
+    ├── app/
+    │   ├── (site)/             ← main site: layout.tsx (fonts, <html>), page.tsx (composes sections), globals.css
+    │   ├── (shop)/             ← /shop and /admin, with their own layout and CSS
+    │   ├── api/                ← admin endpoints and the public product list
+    │   └── media/              ← pictures and models uploaded in the admin panel
     ├── components/
     │   ├── sections/           ← one TSX component per page section (Hero, AiAgents, DroneShows, …)
     │   ├── art/                ← procedural SVG (service art, skyline, street, crowd, India map), seeded
@@ -104,6 +109,7 @@ The PR description must include a "Governance touched?" line answering **yes** o
 |---|---|
 | Onboard a collaborator | This file → `SECURITY.md` → `AI-GUIDELINES.md` → `CONTRIBUTING.md` |
 | Understand or change the website | [`docs/site.md`](docs/site.md) |
+| Run the shop, or change its catalog or admin panel | [`docs/shop.md`](docs/shop.md) |
 | See what's being built next | [`ROADMAP.md`](ROADMAP.md) |
 | Set up CI / branch protection / hooks | [`SECURITY_CICD_FRAMEWORK.md`](SECURITY_CICD_FRAMEWORK.md) + README owner actions |
 | Run the security checks locally | [`CONTRIBUTING.md`](CONTRIBUTING.md) §4 |
@@ -118,6 +124,7 @@ The PR description must include a "Governance touched?" line answering **yes** o
 | 2026-12-21 | **Move the site onto the framework's Node path** (`feat/node-vite-app`). The single HTML file becomes a Vite project in `app/`: markup in `index.html`, CSS and JS split into `src/`, behaviour moved verbatim. Libraries (three 0.128.0 = r128, gsap 3.12.2, lenis 1.1.13) now come from locked npm packages and fonts are self-hosted (`@fontsource`), so the built page loads **nothing** from another origin; Google Fonts and both CDNs are gone (`site/` and `scripts/verify_sri.py` removed; R1/R2 allow-lists emptied). Build injects a strict CSP (`script-src 'self'`, no inline/eval). New gates: `ci.yml` node job (`npm ci` → build → `node --test` built-site invariants), `security.yml` eslint-security (`--no-inline-config`, one documented file-scoped exception for legacy `site.js`) and npm audit + signature verification; Dependabot gains npm (three held at r128); `.npmrc` `ignore-scripts=true`; CODEOWNERS covers app config + lockfile. **Owner follow-up (AI harness-denied on `.gitignore`):** add `dist/` to `.gitignore`. | PR 1 (`da8b0ac`) |
 | 2026-12-21 | **Rebuild on Next.js (React) + TypeScript** (`feat/nextjs-ts`, supersedes `feat/node-vite-app`; owner decision). The site is now a Next.js 16 App Router app in `web/`: every page section is a typed React component (`components/sections/*.tsx`, 27 components, generated from the original markup and verified element-for-element: 468 elements, identical attributes and text), composed in `app/page.tsx`; the behaviour runs from a client component after hydration. Strict TypeScript everywhere **except** `lib/studio.ts`, the original behaviour script moved verbatim, which carries the repo's only `@ts-nocheck` and is the P1.5 porting target. Security: per-request **nonce CSP** via `proxy.ts` (`script-src 'self' 'nonce-…' 'strict-dynamic'`, `default-src 'none'`, `frame-ancestors 'none'`, no eval in production); HSTS, nosniff, `X-Frame-Options: DENY`, Referrer-Policy, Permissions-Policy, COOP via `next.config.ts`; `X-Powered-By` off. eslint-security now parses TS/TSX and also bans `dangerouslySetInnerHTML` and `@ts-ignore`/`@ts-nocheck` (one file-scoped exception). CI node job: `npm ci` → typecheck → build → tests that start the production server and assert headers, a fresh nonce on every script, and no third-party origins. `check_site.py` scans `web/` and rejects `dangerouslySetInnerHTML`. Vite `app/` removed. Hosting is now a Node server (or Vercel) because nonces need per-request rendering. **Owner follow-up:** add `.next/` and `next-env.d.ts` to `.gitignore`. | PR into `dev` |
 | 2026-12-22 | **Finish the React + TypeScript conversion** (`feat/react-port`, ROADMAP P1.5; owner request). The legacy `lib/studio.ts` (`@ts-nocheck`, verbatim original script) and `lib/vendor.ts` (window globals) are deleted. Generated markup (service lists, bento, tiers, map pins, menus, forms' options, procedural SVG art) is now server-rendered JSX; art uses a seeded generator so server and browser output match. Behaviour lives in 18 strict modules under `web/lib/studio/` importing three/gsap/lenis directly; content in `web/lib/content/`. Security: the repo now writes **no HTML strings**: eslint bans `innerHTML`/`outerHTML`/`insertAdjacentHTML`/`createContextualFragment`/`document.write` and the file-scoped legacy exception is removed; `check_site.py` gains R8 (no HTML sinks in TypeScript) with tests; `server.test.mjs` fails on any `@ts-nocheck`/`@ts-ignore` or HTML sink. Verified against the previous build with a scripted browser run (fixed clock and random seed, reduced and full motion): identical DOM at boot and after each of 16 interactions (chat, drone planner, billboard planner/map/ad preview, 3D-print materials/upload/bad file, quote builder, contact, Hindi toggle, menu, dusk). **Owner follow-up (unchanged):** add `.next/`, `next-env.d.ts`, `*.tsbuildinfo` to `.gitignore`. | PR into `feat/nextjs-ts` |
+| 2026-12-27 | **3D print shop and admin panel** (`feat/print-shop-admin`, owner request). New pages `/shop`, `/shop/<id>` and `/admin`, a shop rail in the 3D Printing section, and the repo's first server-side endpoints (`/api/admin/*`, `/api/shop/products`, `/media/<file>`). `app/` is split into two root layouts. The catalog is a validated JSON document behind `lib/shop/server/store.ts`. New data flow: one owner sign-in cookie; no customer data is stored on the server. New dependency: `clipper-lib` 6.4.2 (2D outline maths for the parametric models, no dependencies of its own). One narrow eslint exception (`detect-non-literal-fs-filename`, `store.ts` only), explained in the config. Threat rows added to SECURITY §1. **Owner follow-up:** set the admin password, pick a host with a permanent disk or a database, and add the three variable names in `docs/shop.md` §1 to `.env.example`. | PR into `feat/coming-soon-lock` |
 
 ---
 

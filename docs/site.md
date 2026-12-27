@@ -51,7 +51,7 @@ npm test                        # after build: CSP + headers + nonce + no third-
 | `ai` | `AiAgents` | Chat demo with four personas and suggested questions, "Watch it work" action log on the flow diagram, features |
 | `drones` | `DroneShows` | Locked as "Coming soon" (see below). Tiers, timeline, 3-step show planner |
 | `billboards` | `Billboards` | Locked as "Coming soon" (see below). India map of sites with week picker, formats, try-your-ad mock-up |
-| `print` | `Printing3D` | STL/OBJ upload with file units, live layer-by-layer preview, six-step order (`PrintConfigurator`: part, material, quality, finish, order, review) with instant price, sent to the contact form |
+| `print` | `Printing3D` | STL/OBJ upload with file units, live layer-by-layer preview, six-step order (`PrintConfigurator`: part, material, quality, finish, order, review) with instant price, sent to the contact form. A rail of products from the shop sits above it ([`shop.md`](shop.md)) |
 | `quote` | `QuoteBuilder` | Quote builder per service |
 | `process` | `Process` | Process steps and FAQ |
 | `contact` | `Contact` | Contact form |
@@ -100,6 +100,7 @@ The port was checked against the previous build with a scripted Chrome run (fixe
 |---|---|
 | `next`, `react`, `react-dom` | Framework |
 | `three` 0.128.0 (r128) | Swarm, quadcopter, 3D-print preview. Held at r128 (the code targets that API); Dependabot ignores it |
+| `clipper-lib` 6.4.2 | Outline maths for the shop's parametric models (names, plates, cutters) |
 | `gsap` 3.12.2, `lenis` 1.1.13 | Animation, smooth scroll |
 | `@fontsource-variable/syne`, `@fontsource-variable/manrope`, `@fontsource/mukta` | Self-hosted fonts |
 | dev: `typescript` 6, `@types/*`, `eslint`, `typescript-eslint`, `eslint-plugin-security`, `eslint-plugin-no-unsanitized`, `globals`, `@eslint/js` | Typecheck and security lint |
@@ -124,7 +125,7 @@ Because nonces need per-request rendering, the page is dynamic: host it on Verce
 
 - `npm run typecheck`: strict TypeScript.
 - `npm test`: `bots.test.mjs` (every suggested chat question has an answer), `printing.test.mjs` (order rules, prices, spec sheet), `csp.test.mjs` (policy cannot be loosened) and `server.test.mjs` (starts the production server; checks headers, fresh nonce on every script, no third-party origins, all sections rendered).
-- `npm run lint:security`: eslint-security + no-unsanitized for TS/TSX, `--no-inline-config --max-warnings=0`; bans `dangerouslySetInnerHTML`, HTML sinks (`innerHTML`, `insertAdjacentHTML`, …) and `@ts-ignore`/`@ts-nocheck`, with no file exceptions.
+- `npm run lint:security`: eslint-security + no-unsanitized for TS/TSX, `--no-inline-config --max-warnings=0`; bans `dangerouslySetInnerHTML`, HTML sinks (`innerHTML`, `insertAdjacentHTML`, …) and `@ts-ignore`/`@ts-nocheck`, with one documented exception for the shop's file store.
 - `npm audit --audit-level=high`, `npm audit signatures`.
 - `scripts/check_site.py` + `tests/test_site_policy.py`: XSS rules over `web/` sources (R8: no HTML sinks in TypeScript); `test_user_input_never_reaches_html_unescaped` is load-bearing.
 - `dast-zap.yml`: ZAP baseline against staging (manual until P1).

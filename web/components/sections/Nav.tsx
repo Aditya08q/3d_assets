@@ -12,6 +12,7 @@ export default function Nav() {
         <a href="#drones">{'Drone Shows'}</a>
         <a href="#billboards">{'Billboards'}</a>
         <a href="#print">{'3D Printing'}</a>
+        <a href="/shop">{'Shop'}</a>
         <a href="#process">{'Process'}</a>
       </div>{' '}
       <div className="tools">
