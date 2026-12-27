@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { catalog, meshFile, product, slug } from '../lib/shop/schema.ts';
 import { fresh, lowest, priceOf } from '../lib/shop/price.ts';
 import { categories, PAGE, readQuery, search } from '../lib/shop/query.ts';
-import { Attempts, checkPassword, checkToken, hashPassword, isHash, makeToken } from '../lib/shop/server/password.ts';
+import { checkPassword, checkToken, hashPassword, isHash, makeToken } from '../lib/shop/server/password.ts';
 
 const web = fileURLToPath(new URL('..', import.meta.url));
 const seed = JSON.parse(readFileSync(`${web}lib/shop/seed.json`, 'utf8'));
@@ -113,14 +113,4 @@ test('password hashes and sign-in tokens', async () => {
   const [exp, ...rest] = t.split('.');
   assert.ok(!checkToken([`z${exp.slice(1)}`, ...rest].join('.'), 'key', 5500), 'later expiry pasted in');
   assert.ok(!checkToken('', 'key'));
-});
-
-test('five wrong passwords lock that caller out for a while', () => {
-  const a = new Attempts(5, 1000);
-  for (let i = 0; i < 4; i++) a.fail('1.1.1.1', 0);
-  assert.equal(a.wait('1.1.1.1', 1), 0);
-  a.fail('1.1.1.1', 0);
-  assert.ok(a.wait('1.1.1.1', 1) > 0);
-  assert.equal(a.wait('2.2.2.2', 1), 0);
-  assert.equal(a.wait('1.1.1.1', 1001), 0);
 });

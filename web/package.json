@@ -2,6 +2,7 @@
   "name": "mark-website",
   "private": true,
   "version": "0.2.0",
+  "type": "module",
   "description": "Mark studio website: AI agents, drone shows, billboards, 3D printing.",
   "engines": {
     "node": ">=22.18"
@@ -9,7 +10,10 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "node --env-file-if-exists=.env.local server.mjs",
+    "preview": "MARK_TEST_MODE=on node --env-file-if-exists=.env.local server.mjs",
+    "load-test": "node scripts/load-test.mjs",
+    "db:setup": "node --env-file-if-exists=.env.local scripts/db-setup.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node --test --test-concurrency=1 \"tests/**/*.test.mjs\"",
     "admin:password": "node scripts/admin-password.mjs",
@@ -23,13 +27,16 @@
     "gsap": "3.12.2",
     "lenis": "1.1.13",
     "next": "16.5.3",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "three": "0.128.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "@eslint/js": "10.0.1",
     "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.4",
     "@types/react-dom": "19.3.0",
     "@types/three": "0.128.0",

@@ -44,10 +44,6 @@ export default [
       '@typescript-eslint/ban-ts-comment': ['error', { 'ts-nocheck': true, 'ts-ignore': true, 'ts-expect-error': 'allow-with-description' }],
     },
   },
-  // The shop's file store builds every path from fixed folder names, and the only
-  // name that comes from a visitor must match /^[0-9a-f]{32}\.(webp|jpg|png|json)$/
-  // (readMedia, covered by tests/shop.server.test.mjs).
-  { files: ['lib/shop/server/store.ts'], rules: { 'security/detect-non-literal-fs-filename': 'off' } },
   // Node test files read fixed build-output paths: not user input.
   {
     files: ['tests/**/*.mjs'],

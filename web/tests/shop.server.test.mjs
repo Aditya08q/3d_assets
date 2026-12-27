@@ -1,24 +1,17 @@
 // The shop and its admin panel on the PRODUCTION build (`npm run build` first),
-// with a throwaway password and data folder.
+// with a throwaway password and test database.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { hashPassword } from '../lib/shop/server/password.ts';
+import { serve } from './serve.mjs';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
-const port = 5000 + Math.floor(Math.random() * 2000);
-const base = `http://127.0.0.1:${port}`;
+let base;
+let stop;
 const password = randomBytes(12).toString('hex');
-const data = mkdtempSync(join(tmpdir(), 'mark-shop-'));
-let server;
 let cookie = '';
 
-const same = { Origin: base, 'Sec-Fetch-Site': 'same-origin', 'Content-Type': 'application/json' };
+const same = { 'Sec-Fetch-Site': 'same-origin', 'Content-Type': 'application/json' };
 const send = (method, path, body, headers = {}) =>
   fetch(base + path, { method, redirect: 'manual', headers: { ...same, Cookie: cookie, ...headers }, body: body instanceof Uint8Array ? body : body && JSON.stringify(body) });
 const ids = async (q = '') => (await (await fetch(`${base}/api/shop/products?${q}`)).json()).items.map((p) => p.id);
@@ -28,28 +21,13 @@ const draft = async (change = {}) => {
 };
 
 before(async () => {
-  server = spawn(process.execPath, ['node_modules/next/dist/bin/next', 'start', '-p', String(port), '-H', '127.0.0.1'], {
-    cwd: root,
-    stdio: 'ignore',
-    env: { ...process.env, NODE_ENV: 'production', SHOP_DATA_DIR: data, ADMIN_PASSWORD_HASH: await hashPassword(password), ADMIN_SESSION_SECRET: randomBytes(32).toString('hex') },
-  });
-  for (let i = 0; i < 60; i++) {
-    try {
-      if ((await fetch(`${base}/shop`)).ok) return;
-    } catch {
-      /* not up yet */
-    }
-    await new Promise((r) => setTimeout(r, 500));
-  }
-  throw new Error('next start did not come up (did you run `npm run build`?)');
+  ({ base, stop } = await serve({ ADMIN_PASSWORD_HASH: await hashPassword(password), ADMIN_SESSION_SECRET: randomBytes(32).toString('hex') }));
+  same.Origin = base;
 });
-after(() => {
-  server?.kill();
-  rmSync(data, { recursive: true, force: true });
-});
+after(() => stop?.());
 
 test('shop pages carry the nonce CSP and load nothing from another origin', async () => {
-  for (const path of ['/shop', '/shop/ruffle', '/admin/login']) {
+  for (const path of ['/shop', '/shop/ruffle', '/privacy', '/admin/login']) {
     const r = await fetch(base + path);
     const html = await r.text();
     assert.equal(r.status, 200, path);
@@ -73,7 +51,7 @@ test('a link to a product that does not exist answers 404', async () => {
 });
 
 test('admin pages and every admin endpoint are closed to anyone signed out', async () => {
-  for (const p of ['/admin', '/admin/categories', '/admin/products/new', '/admin/products/ruffle']) {
+  for (const p of ['/admin', '/admin/orders', '/admin/categories', '/admin/products/new', '/admin/products/ruffle']) {
     const r = await fetch(base + p, { redirect: 'manual' });
     assert.ok(r.status === 307 && r.headers.get('location')?.endsWith('/admin/login'), `${p} ${r.status}`);
     assert.ok(!(await r.text()).includes('Order and more'), p);
@@ -85,6 +63,8 @@ test('admin pages and every admin endpoint are closed to anyone signed out', asy
     ['PUT', 'categories'],
     ['POST', 'media?kind=photo'],
     ['POST', 'undo'],
+    ['PATCH', 'orders/00000000-0000-4000-8000-000000000000'],
+    ['DELETE', 'orders/00000000-0000-4000-8000-000000000000'],
   ])
     assert.equal((await send(m, `/api/admin/${p}`, {})).status, 401, p);
   assert.equal((await send('POST', '/api/admin/undo', {}, { Cookie: '__Host-mark-admin=zzzzzzzz.AAAAAAAAAAAAAAAA.' + 'A'.repeat(43) })).status, 401);

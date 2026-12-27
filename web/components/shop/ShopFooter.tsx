@@ -21,6 +21,7 @@ export default function ShopFooter({ catalog, cats }: { catalog: Catalog; cats: 
             </Link>
           ))}
           <a href="/#print">Print your own file</a>
+          <a href="/privacy">Privacy</a>
           <a href="/">Main site</a>
         </div>
       </div>

@@ -35,7 +35,7 @@ The AI must not:
 
 | Risk | Defense in this repo |
 |---|---|
-| PII leakage | Placeholders in copy/tests; forms send nothing today; `scratch/` gitignored for exports; no visitor input in `localStorage` |
+| PII leakage | Placeholders in copy/tests; leads stay in the database and the admin panel (`docs/backend.md`); `scratch/` gitignored for exports; no visitor input in `localStorage` |
 | Data loss | Git history + GitHub remote; no destructive ops without owner approval |
 | Data poisoning | Visitor text is passed to the model as delimited conversation turns, never merged into the system prompt |
 | Model poisoning | No fine-tunes on proprietary data without owner sign-off; agent prompts versioned in repo |

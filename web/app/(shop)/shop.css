@@ -142,3 +142,9 @@ dialog{color:inherit}dialog::backdrop{background:#000000a6;animation:fade .25s}@
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){.grid>.card,.cats a,.makers h2,.bar h2,.custom,.yours{animation:rise both;animation-timeline:view();animation-range:entry 0% entry 45%}@keyframes rise{from{opacity:.15;translate:0 46px}}}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:560px){.brand{gap:10px}.brand>a:last-child{padding-left:10px}.logo{font-size:21px}.logo i{width:20px;height:20px}.find{padding:0 11px;gap:6px}.find input{width:62px}.tools{gap:6px}}
+
+/* checkout, test payment, privacy */
+.checkout{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column}.checkout .fields{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:16px;padding:20px 22px;flex:1}.checkout .fields label{font-weight:600;font-size:14.5px}.checkout .fields input{height:50px;font-size:16px;font-weight:500}.checkout>.note{padding:0 22px 14px;margin:0}
+.checkout textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--edge);border-radius:14px;background:var(--bg);padding:12px 16px;font-size:16px;line-height:1.5;resize:vertical}.checkout textarea:focus{outline:0;border-color:var(--hot);box-shadow:0 0 0 3px #ff4d2e2e}
+.checkout .skip{position:absolute;left:-9999px}.sum .bad:empty{display:none}.sum .bad{color:var(--hot2);font-weight:600}.sum a{text-decoration:underline}.sum .rm{margin:0 auto}
+.lost .row{display:flex;flex-wrap:wrap;gap:12px}.prose{max-width:860px;gap:12px}.prose h2{font-size:24px;margin-top:20px}.prose p{max-width:64ch}.prose a:not(.logo){color:var(--ink);text-decoration:underline}

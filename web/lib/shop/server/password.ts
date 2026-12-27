@@ -38,29 +38,3 @@ export function checkToken(token: string, secret: string, now = Date.now()): boo
   const good = timingSafeEqual(Buffer.from(sign(m[1], secret)), Buffer.from(m[3]));
   return good && Number.parseInt(m[2], 36) > now;
 }
-
-/** Counts wrong passwords per caller and locks that caller out for a while. */
-export class Attempts {
-  #seen = new Map<string, { n: number; until: number }>();
-  #max: number;
-  #windowMs: number;
-  constructor(max: number, windowMs: number) {
-    this.#max = max;
-    this.#windowMs = windowMs;
-  }
-  /** Milliseconds this caller still has to wait, or 0. */
-  wait(who: string, now = Date.now()): number {
-    const s = this.#seen.get(who);
-    if (!s || s.until <= now) return 0;
-    return s.n >= this.#max ? s.until - now : 0;
-  }
-  fail(who: string, now = Date.now()): void {
-    if (this.#seen.size > 5000) for (const [k, s] of this.#seen) if (s.until <= now) this.#seen.delete(k);
-    if (this.#seen.size > 5000) this.#seen.clear();
-    const s = this.#seen.get(who);
-    this.#seen.set(who, { n: s && s.until > now ? s.n + 1 : 1, until: now + this.#windowMs });
-  }
-  clear(who: string): void {
-    this.#seen.delete(who);
-  }
-}

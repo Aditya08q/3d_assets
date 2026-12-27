@@ -5,9 +5,12 @@
 // the catalog, so a changed price or a removed product shows up at once.
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import type { Sent } from '@/lib/orders/send';
+import { describe } from '@/lib/shop/line';
 import { inr, priceOf } from '@/lib/shop/price';
 import type { Card } from '@/lib/shop/query';
 import type { CartLine, Choice } from '@/lib/shop/types';
+import Checkout from './Checkout';
 import Icon from './Icon';
 
 const KEY = 'mark-cart';
@@ -44,16 +47,15 @@ function load(): CartLine[] {
     return [];
   }
 }
-const describe = (p: Card, l: CartLine): string =>
-  [p.ways[l.way]?.name, p.poses?.[l.pose ?? 0] && `${p.poses[l.pose ?? 0]} pose`, p.sizes?.[l.size]?.name, ...l.text.map((t) => t && `“${t}”`), l.photo]
-    .filter(Boolean)
-    .join(', ');
 
-export function CartProvider({ children, samplePrices }: Readonly<{ children: React.ReactNode; samplePrices: boolean }>) {
+/** open: the site can take orders (it has a database). */
+export function CartProvider({ children, samplePrices, open: takesOrders }: Readonly<{ children: React.ReactNode; samplePrices: boolean; open: boolean }>) {
   const [lines, setLines] = useState<CartLine[]>([]);
   const [known, setKnown] = useState<Record<string, Card>>({});
   const [ready, setReady] = useState(false);
   const [shown, setShown] = useState(false);
+  const [paying, setPaying] = useState(false);
+  const [placed, setPlaced] = useState('');
   const [toast, setToast] = useState({ text: '', n: 0 });
   const box = useRef<HTMLDialogElement>(null);
   const router = useRouter();
@@ -94,6 +96,12 @@ export function CartProvider({ children, samplePrices }: Readonly<{ children: Re
     const t = setTimeout(() => setToast((x) => ({ ...x, text: '' })), 2200);
     return () => clearTimeout(t);
   }, [toast]);
+  // Closing the cart goes back to its first step and forgets the last receipt.
+  useEffect(() => {
+    if (shown) return;
+    setPaying(false);
+    setPlaced('');
+  }, [shown]);
   useEffect(() => {
     if (shown) box.current?.showModal();
     else box.current?.close();
@@ -124,70 +132,101 @@ export function CartProvider({ children, samplePrices }: Readonly<{ children: Re
   const rows = lines.flatMap((l, i) => (known[l.id] ? [{ l, i, p: known[l.id] }] : []));
   const total = rows.reduce((n, { l, p }) => n + priceOf(p, l) * l.qty, 0);
 
+  const sent = ({ ref, pay }: Sent): void => {
+    setLines([]);
+    setPaying(false);
+    if (!pay) return setPlaced(ref);
+    // Leaving straight away, so the emptied cart is saved here and not by the effect.
+    try {
+      sessionStorage.removeItem(KEY);
+    } catch {
+      /* storage blocked: nothing was saved */
+    }
+    location.assign(pay);
+  };
+
   return (
     <Context.Provider value={cart}>
       {children}
       <dialog className="cart" ref={box} aria-label="Cart" onClose={() => setShown(false)} onClick={(e) => e.target === e.currentTarget && setShown(false)}>
         <div className="sheet">
           <header>
-            <h2>Your cart</h2>
+            <h2>{placed ? 'Order received' : paying ? 'Your details' : 'Your cart'}</h2>
             <button type="button" className="x" aria-label="Close cart" onClick={() => setShown(false)}>
               <Icon name="close" />
             </button>
           </header>
-          <div className="lines">
-            {rows.map(({ l, i, p }) => (
-              <div className="li" key={i}>
-                <img src={p.photo} alt="" />
-                <div>
-                  <b>{p.name}</b>
-                  <small>{describe(p, l)}</small>
-                  <div className="qty">
-                    <button type="button" aria-label="One fewer" onClick={() => change(i, -1)}>
-                      −
-                    </button>
-                    <output>{l.qty}</output>
-                    <button type="button" aria-label="One more" onClick={() => change(i, 1)}>
-                      +
+          {paying && rows.length ? (
+            <Checkout
+              lines={rows.map((r) => r.l)}
+              total={total}
+              samplePrices={samplePrices}
+              onBack={() => setPaying(false)}
+              onChanged={() => void refresh(lines)}
+              onSent={sent}
+            />
+          ) : (
+            <>
+              <div className="lines">
+                {rows.map(({ l, i, p }) => (
+                  <div className="li" key={i}>
+                    <img src={p.photo} alt="" />
+                    <div>
+                      <b>{p.name}</b>
+                      <small>{describe(p, l)}</small>
+                      <div className="qty">
+                        <button type="button" aria-label="One fewer" onClick={() => change(i, -1)}>
+                          −
+                        </button>
+                        <output>{l.qty}</output>
+                        <button type="button" aria-label="One more" onClick={() => change(i, 1)}>
+                          +
+                        </button>
+                      </div>
+                    </div>
+                    <div>
+                      <strong>{inr(priceOf(p, l) * l.qty)}</strong>
+                      <button type="button" className="rm" onClick={() => change(i, -l.qty)}>
+                        Remove
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                {placed ? (
+                  <div className="empty">
+                    <p>{`Thank you. Your reference is ${placed}. We will contact you to confirm the price, delivery and payment.`}</p>
+                  </div>
+                ) : null}
+                {rows.length || placed ? null : (
+                  <div className="empty">
+                    <p>Your cart is empty.</p>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => {
+                        setShown(false);
+                        router.push('/shop#shop');
+                      }}
+                    >
+                      Browse the range
                     </button>
                   </div>
-                </div>
-                <div>
-                  <strong>{inr(priceOf(p, l) * l.qty)}</strong>
-                  <button type="button" className="rm" onClick={() => change(i, -l.qty)}>
-                    Remove
+                )}
+              </div>
+              {rows.length ? (
+                <div className="sum">
+                  <div>
+                    <span>Total</span>
+                    <span>{inr(total)}</span>
+                  </div>
+                  <button type="button" className={takesOrders ? 'btn hot' : 'btn'} disabled={!takesOrders} onClick={() => setPaying(true)}>
+                    Checkout
                   </button>
+                  <p>{`${takesOrders ? '' : 'Checkout is not switched on yet. '}${samplePrices ? 'Prices are samples. ' : ''}`}</p>
                 </div>
-              </div>
-            ))}
-            {rows.length ? null : (
-              <div className="empty">
-                <p>Your cart is empty.</p>
-                <button
-                  type="button"
-                  className="btn"
-                  onClick={() => {
-                    setShown(false);
-                    router.push('/shop#shop');
-                  }}
-                >
-                  Browse the range
-                </button>
-              </div>
-            )}
-          </div>
-          {rows.length ? (
-            <div className="sum">
-              <div>
-                <span>Total</span>
-                <span>{inr(total)}</span>
-              </div>
-              <button type="button" className="btn" disabled>
-                Checkout
-              </button>
-              <p>{`Checkout is not switched on yet.${samplePrices ? ' Prices are samples.' : ''}`}</p>
-            </div>
-          ) : null}
+              ) : null}
+            </>
+          )}
         </div>
       </dialog>
       <p className={toast.text ? 'toast on' : 'toast'} role="status" key={toast.n}>

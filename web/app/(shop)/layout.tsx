@@ -2,6 +2,7 @@
 // and intro animation stay on the main site, and moving between the two is an
 // ordinary page load.
 import type { Metadata, Viewport } from 'next';
+import TestBadge from '@/components/TestBadge';
 import '@fontsource-variable/syne/wght.css';
 import '@fontsource-variable/manrope/wght.css';
 import '@fontsource/mukta/500.css';
@@ -20,6 +21,7 @@ export default function ShopRoot({ children }: Readonly<{ children: React.ReactN
       <body>
         <div className="grain" aria-hidden="true" />
         {children}
+        <TestBadge />
       </body>
     </html>
   );

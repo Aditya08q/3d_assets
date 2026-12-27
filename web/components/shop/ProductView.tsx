@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { type CSSProperties, useRef, useState } from 'react';
 import type { Lum } from '@/lib/shop/engine/view';
+import { FONTS } from '@/lib/shop/line';
 import { fresh, inr, priceOf } from '@/lib/shop/price';
 import type { Choice, Product } from '@/lib/shop/types';
 import { useCart } from './Cart';
@@ -10,12 +11,6 @@ import Colours from './Colours';
 import Icon from './Icon';
 import { useStage } from './useStage';
 
-const FONTS = [
-  ['script', 'Script'],
-  ['round', 'Rounded'],
-  ['serif', 'Classic'],
-  ['block', 'Bold'],
-] as const;
 const cm = (mm: number): string => (mm / 10).toFixed(1).replace(/\.0$/, '');
 
 export default function ProductView({ product: p, samplePrices }: { product: Product; samplePrices: boolean }) {

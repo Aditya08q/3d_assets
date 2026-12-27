@@ -20,15 +20,12 @@ The shop sells ready-to-order prints. It appears in three places that all read t
 |---|---|---|
 | `ADMIN_PASSWORD_HASH` | for `/admin` | scrypt hash of the password. Without it, the panel is switched off |
 | `ADMIN_SESSION_SECRET` | for `/admin` | Signs the sign-in cookie. 32 characters or more |
-| `SHOP_DATA_DIR` | on a live host | Folder for the saved catalog and uploads. It must be on a disk that survives a deploy |
 
 Lost the password? Run step 1 again. A new hash also signs out every open session.
 
 ## 2. Where the catalog is kept
 
-`lib/shop/seed.json` ships with the code (62 products). The first save in the admin panel writes a full copy to `SHOP_DATA_DIR/catalog.json`, and the site uses that copy from then on; later edits to the seed no longer show. The last 30 versions are kept in `backups/`, which is what "Undo last change" uses. Uploads go to `media/`, named by a hash of their contents. Without `SHOP_DATA_DIR`, everything goes to `web/scratch/shop` (gitignored), which suits a local computer only.
-
-**Hosting.** The file store needs one Node server with a permanent disk. Vercel and similar hosts have a read-only disk: the shop works there, but the panel cannot save and says so. To run on one, or on several servers, replace `lib/shop/server/store.ts` with a database version; nothing else reads or writes the catalog.
+In the database ([`backend.md`](backend.md)). `lib/shop/seed.json` ships with the code (62 products) and shows until the first save in the admin panel; later edits to the seed no longer show. Each save is a new row, and the last 30 are kept for "Undo last change". Uploaded pictures and models are rows too, named by a hash of their contents. Without a database the shop works but the panel cannot save, and says so.
 
 **Size.** The browser gets 24 products at a time, and search, sorting and paging run on the server. The limit is 5,000 products (`LIMITS` in `lib/shop/schema.ts`).
 
@@ -52,11 +49,11 @@ Each one must have the design's name, the designer, a link and a licence from th
 
 ## 5. Security
 
-- **Sign-in:** one owner account. Five wrong passwords lock that address out for 15 minutes, and checks run one at a time. The lockout counter is in memory, so a restart clears it, and it relies on the host's proxy setting `X-Forwarded-For`.
+- **Sign-in:** one owner account. Five wrong passwords lock that address out for 15 minutes, and checks run one at a time. The count is in the database, so a restart does not clear it. It relies on the host's proxy setting `X-Forwarded-For` (`TRUSTED_PROXIES` in `backend.md`).
 - **Session:** 8 hours, signed with HMAC-SHA256, in a `__Host-` cookie that is `HttpOnly`, `Secure` and `SameSite=Strict`.
 - **Every admin endpoint** checks that the request came from this site and that the owner is signed in, caps the body while reading it, and validates every field again. Admin pages check the sign-in on their own as well.
 - **Uploads:** pictures are recognised by their first bytes (WebP, JPEG, PNG; no SVG), served with a fixed type, `nosniff` and a sandbox policy. The browser re-encodes them first, which removes location data. STL/OBJ files are never sent: only the light mesh made from them.
-- **Customers:** the cart stays in the browser tab (`sessionStorage`), because it can hold a typed name. A photo chosen for the photo lamp never leaves the device. Checkout is off and no order is sent anywhere.
+- **Customers:** the cart stays in the browser tab (`sessionStorage`), because it can hold a typed name. A photo chosen for the photo lamp never leaves the device. Checkout sends the order to `/api/orders` ([`backend.md`](backend.md) §4).
 
 ## 6. Checks
 

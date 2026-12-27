@@ -3,7 +3,9 @@
 import { createHmac } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { Attempts, checkPassword, checkToken, isHash, makeToken } from './password';
+import { forget, hit, wait } from '@/lib/server/limits';
+import { hasDatabase } from '@/lib/server/mode';
+import { checkPassword, checkToken, isHash, makeToken } from './password';
 
 const HOURS = 8;
 const PROD = process.env.NODE_ENV === 'production';
@@ -31,15 +33,18 @@ export async function requireAdmin(): Promise<void> {
   if (!(await signedIn())) redirect('/admin/login');
 }
 
-const attempts = new Attempts(5, 15 * 60_000);
+const TRIES = 5;
+const LOCK_MS = 15 * 60_000;
 let line: Promise<unknown> = Promise.resolve();
 let waiting = 0;
 
 export type SignIn = 'ok' | 'wrong' | 'off' | 'busy' | { waitMs: number };
 export async function signIn(password: string, who: string): Promise<SignIn> {
   const c = config();
-  if (!c) return 'off';
-  const waitMs = attempts.wait(who);
+  // Wrong passwords are counted in the database: without one there is no lockout,
+  // and nothing the panel could save, so nobody signs in.
+  if (!c || !hasDatabase()) return 'off';
+  const waitMs = await wait('login', who, TRIES);
   if (waitMs) return { waitMs };
   // Checks run one at a time with a pause after a wrong one, so guessing stays
   // slow even from many addresses at once.
@@ -47,11 +52,11 @@ export async function signIn(password: string, who: string): Promise<SignIn> {
   waiting++;
   const job = line.then(async (): Promise<SignIn> => {
     if (await checkPassword(password, c.hash)) {
-      attempts.clear(who);
+      await forget('login', who);
       (await cookies()).set(COOKIE, makeToken(c.key, HOURS * 3_600_000), { ...FLAGS, maxAge: HOURS * 3600 });
       return 'ok';
     }
-    attempts.fail(who);
+    await hit('login', who, LOCK_MS);
     await new Promise((r) => setTimeout(r, 400));
     return 'wrong';
   });

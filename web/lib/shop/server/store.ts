@@ -1,124 +1,118 @@
-// Where the catalog lives. The site ships with lib/shop/seed.json; the first save
-// from the admin panel writes a full copy to SHOP_DATA_DIR and that copy is used
-// from then on. Uploaded pictures and models sit next to it. To move to a
-// database, replace this file: nothing else touches the disk.
+// Where the catalog lives: Postgres, one row per saved version. The newest row is
+// what the shop shows; older ones are what "Undo last change" goes back to. Until
+// the first save, the site shows lib/shop/seed.json. Uploaded pictures and models
+// are rows too, so a backup of the database is a backup of the whole shop.
 //
-// SHOP_DATA_DIR must be a folder that survives a deploy (a mounted disk). Hosts
-// with a read-only disk can show the shop but not save changes, and the admin
-// panel says so.
-import { createHash, randomBytes } from 'node:crypto';
-import { access, constants, mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
-import path from 'node:path';
+// Without a database the shop still works from the seed file, and the admin panel
+// says that it cannot save.
+import { createHash } from 'node:crypto';
+import { sql, tx, type Sql } from '@/lib/server/db';
+import { hasDatabase } from '@/lib/server/mode';
 import { catalog as check } from '../schema';
 import seed from '../seed.json';
 import type { Catalog } from '../types';
 import { ReadOnly } from './errors';
 
-const DIR = path.resolve(/* turbopackIgnore: true */ process.env.SHOP_DATA_DIR || path.join(process.cwd(), 'scratch', 'shop'));
-const FILE = path.join(DIR, 'catalog.json');
-const MEDIA = path.join(DIR, 'media');
-const BACKUPS = path.join(DIR, 'backups');
 const KEEP = 30;
+/** How long this process trusts its copy before asking whether there is a newer one. */
+const FRESH_MS = 2000;
+/** After this long, a visitor waits for the answer instead of seeing the old copy. */
+const STALE_MS = 60_000;
+const MEDIA_CACHE = 32 * 1024 * 1024;
 
 const SEED: Catalog = check(seed);
-let cache: { key: string; data: Catalog } | null = null;
+type Held = { id: number; data: Catalog; at: number };
+type File = { data: Uint8Array<ArrayBuffer>; type: string };
+// Next.js can load this file more than once in one process, and every copy must
+// see a save at once, so the state is kept on globalThis. server.mjs reads
+// markCatalogId to know when a page it kept is out of date.
+type State = { now?: Held; asking?: Promise<Held>; files: Map<string, File>; size: number };
+const g = globalThis as typeof globalThis & { markShop?: State; markCatalogId?: () => Promise<number> };
+const state: State = (g.markShop ??= { files: new Map(), size: 0 });
 
-const missing = (e: unknown): boolean => (e as NodeJS.ErrnoException).code === 'ENOENT';
-const refuses = (e: unknown): boolean => ['EROFS', 'EACCES', 'EPERM'].includes((e as NodeJS.ErrnoException).code ?? '');
+async function newest(q: Sql, have?: Held): Promise<Held> {
+  const [r] = await q<{ id: number; data: unknown }>(
+    'select id, case when id = $1::int then null else data end as data from mark.catalog order by id desc limit 1',
+    [have?.id ?? 0],
+  );
+  if (!r) return { id: 0, data: SEED, at: Date.now() };
+  return { id: r.id, data: have && r.id === have.id ? have.data : check(r.data), at: Date.now() };
+}
+function ask(): Promise<Held> {
+  if (state.asking) return state.asking;
+  const before = state.now;
+  state.asking = newest(sql, before)
+    // If a save finished while this was on its way, the save is the newer one.
+    .then((h) => (state.now === before ? (state.now = h) : (state.now ?? h)))
+    .finally(() => (state.asking = undefined));
+  return state.asking;
+}
+
+async function current(): Promise<Held> {
+  if (!hasDatabase()) return { id: 0, data: SEED, at: 0 };
+  const h = state.now;
+  if (!h) return ask();
+  const age = Date.now() - h.at;
+  if (age < FRESH_MS) return h;
+  const next = ask().catch((e: unknown) => {
+    // The database is away: keep showing what we have, and ask again shortly.
+    console.error('catalog refresh failed:', e instanceof Error ? e.message : 'unknown error');
+    h.at = Date.now();
+    return h;
+  });
+  return age < STALE_MS ? h : next;
+}
+g.markCatalogId = async () => (await current()).id;
 
 /** The current catalog. Treat it as read-only: changes go through update(). */
-export async function read(): Promise<Catalog> {
-  try {
-    const s = await stat(FILE);
-    const key = `${s.mtimeMs}:${s.size}:${s.ino}`;
-    if (cache?.key !== key) cache = { key, data: check(JSON.parse(await readFile(FILE, 'utf8'))) };
-    return cache.data;
-  } catch (e) {
-    if (missing(e)) return SEED;
-    throw e;
-  }
-}
+export const read = async (): Promise<Catalog> => (await current()).data;
+/** For the admin panel: always the newest saved version. */
+export const readNewest = async (): Promise<Catalog> => (hasDatabase() ? (await ask()).data : SEED);
 
-async function writable<T>(job: () => Promise<T>): Promise<T> {
-  try {
-    return await job();
-  } catch (e) {
-    if (refuses(e)) throw new ReadOnly('This host does not let the site save files.');
-    throw e;
-  }
+/** One save at a time, on every server, so two quick edits cannot overwrite each other. */
+async function inTurn(job: (q: Sql) => Promise<Held | null>): Promise<Held | null> {
+  if (!hasDatabase()) throw new ReadOnly('There is no database to save to.');
+  const h = await tx(async (q) => {
+    await q('select pg_advisory_xact_lock(7201)');
+    return job(q);
+  });
+  if (h) state.now = { ...h, at: Date.now() };
+  return h;
 }
-/** A reader sees the old file or the new one, never half of one. */
-async function replace(file: string, data: string | Uint8Array): Promise<void> {
-  const tmp = `${file}.${randomBytes(6).toString('hex')}.tmp`;
-  try {
-    await writeFile(tmp, data, { mode: 0o600 });
-    await rename(tmp, file);
-  } catch (e) {
-    await rm(tmp, { force: true });
-    throw e;
-  }
-}
-const backups = async (): Promise<string[]> => {
-  try {
-    return (await readdir(BACKUPS)).filter((f) => /^\d{15}\.json$/.test(f)).sort();
-  } catch (e) {
-    if (missing(e)) return [];
-    throw e;
-  }
-};
-
-let queue: Promise<unknown> = Promise.resolve();
-/** One save at a time, so two quick edits cannot overwrite each other. */
-function inTurn<T>(job: () => Promise<T>): Promise<T> {
-  const next = queue.then(job, job);
-  queue = next.catch(() => undefined);
-  return next;
-}
+const insert = async (q: Sql, c: Catalog): Promise<number> =>
+  (await q<{ id: number }>('insert into mark.catalog (data) values ($1::jsonb) returning id', [JSON.stringify(c)]))[0].id;
 
 /** Change the catalog. The previous version is kept so the change can be undone. */
-export function update(change: (draft: Catalog) => void): Promise<Catalog> {
-  return inTurn(() =>
-    writable(async () => {
-      const now = await read();
-      const draft = structuredClone(now);
-      change(draft);
-      draft.rev = now.rev + 1;
-      draft.updatedAt = new Date().toISOString();
-      const next = check(draft);
-      await mkdir(BACKUPS, { recursive: true });
-      await replace(path.join(BACKUPS, `${String(now.rev).padStart(15, '0')}.json`), JSON.stringify(now));
-      await replace(FILE, JSON.stringify(next));
-      const old = await backups();
-      await Promise.all(old.slice(0, Math.max(0, old.length - KEEP)).map((f) => rm(path.join(BACKUPS, f), { force: true })));
-      return next;
-    }),
-  );
+export async function update(change: (draft: Catalog) => void): Promise<void> {
+  await inTurn(async (q) => {
+    const now = await newest(q);
+    const draft = structuredClone(now.data);
+    change(draft);
+    draft.rev = now.data.rev + 1;
+    draft.updatedAt = new Date().toISOString();
+    const data = check(draft);
+    if (!now.id) await insert(q, now.data);
+    const id = await insert(q, data);
+    await q('delete from mark.catalog where id not in (select id from mark.catalog order by id desc limit $1)', [KEEP + 1]);
+    return { id, data, at: 0 };
+  });
 }
 
 /** Go back to the version before the last change. False when there is nothing to undo. */
-export function undo(): Promise<boolean> {
-  return inTurn(() =>
-    writable(async () => {
-      const last = (await backups()).at(-1);
-      if (!last) return false;
-      const file = path.join(BACKUPS, last);
-      const prev = check(JSON.parse(await readFile(file, 'utf8')));
-      await replace(FILE, JSON.stringify(prev));
-      await rm(file, { force: true });
-      return true;
-    }),
-  );
+export async function undo(): Promise<boolean> {
+  const h = await inTurn(async (q) => {
+    const [, before] = await q<{ id: number }>('select id from mark.catalog order by id desc limit 2');
+    if (!before) return null;
+    await q('delete from mark.catalog where id > $1', [before.id]);
+    return newest(q);
+  });
+  return h !== null;
 }
 
 export async function status(): Promise<{ canSave: boolean; undos: number }> {
-  try {
-    await mkdir(DIR, { recursive: true });
-    await access(DIR, constants.W_OK);
-    return { canSave: true, undos: (await backups()).length };
-  } catch (e) {
-    if (refuses(e) || missing(e)) return { canSave: false, undos: 0 };
-    throw e;
-  }
+  if (!hasDatabase()) return { canSave: false, undos: 0 };
+  const [{ n }] = await sql<{ n: number }>('select count(*)::int as n from mark.catalog');
+  return { canSave: true, undos: Math.max(0, n - 1) };
 }
 
 const TYPES = { webp: 'image/webp', jpg: 'image/jpeg', png: 'image/png', json: 'application/json' } as const;
@@ -135,21 +129,29 @@ export function pictureType(b: Uint8Array): Ext | null {
 
 /** Save an upload under the hash of its contents and return its address. */
 export async function saveMedia(data: Uint8Array, ext: Ext): Promise<string> {
+  if (!hasDatabase()) throw new ReadOnly('There is no database to save to.');
   const name = `${createHash('sha256').update(data).digest('hex').slice(0, 32)}.${ext}`;
-  await writable(async () => {
-    await mkdir(MEDIA, { recursive: true });
-    await replace(path.join(MEDIA, name), data);
-  });
+  await sql('insert into mark.media (name, data) values ($1, $2) on conflict (name) do nothing', [name, Buffer.from(data)]);
   return `/media/${name}`;
 }
 
-export async function readMedia(name: string): Promise<{ data: Uint8Array<ArrayBuffer>; type: string } | null> {
+export async function readMedia(name: string): Promise<File | null> {
   const ext = /^[0-9a-f]{32}\.(webp|jpg|png|json)$/.exec(name)?.[1] as Ext | undefined;
-  if (!ext) return null;
-  try {
-    return { data: new Uint8Array(await readFile(path.join(MEDIA, name))), type: TYPES[ext] };
-  } catch (e) {
-    if (missing(e)) return null;
-    throw e;
+  if (!ext || !hasDatabase()) return null;
+  const kept = state.files.get(name);
+  if (kept) return kept;
+  const [r] = await sql<{ data: Uint8Array }>('select data from mark.media where name = $1', [name]);
+  if (!r) return null;
+  const f: File = { data: new Uint8Array(r.data), type: TYPES[ext] };
+  // Names are hashes of the contents, so a kept file can never be out of date.
+  if (!state.files.has(name) && f.data.byteLength < MEDIA_CACHE / 4) {
+    state.files.set(name, f);
+    state.size += f.data.byteLength;
+    for (const [k, old] of state.files) {
+      if (state.size <= MEDIA_CACHE) break;
+      state.files.delete(k);
+      state.size -= old.data.byteLength;
+    }
   }
+  return f;
 }

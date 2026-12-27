@@ -1,4 +1,5 @@
 import { connection } from 'next/server';
+import TestBadge from '@/components/TestBadge';
 import StudioRuntime from '@/components/StudioRuntime';
 import Loader from '@/components/sections/Loader';
 import SkipLink from '@/components/sections/SkipLink';
@@ -60,6 +61,7 @@ export default async function Home() {
       <Process />
       <Contact />
       <Footer />
+      <TestBadge />
       <StudioRuntime />
     </>
   );
