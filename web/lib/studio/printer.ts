@@ -317,7 +317,7 @@ export function initPrinter(): Viewer {
     }
     const p = price(s, cm3());
     const lines = sheet(s, { name: model.name, size: sizeText() }).flatMap((g) => [`${g.title.toUpperCase()}`, ...g.rows.map(([k, v]) => `${k}: ${v}`), '']);
-    openBrief('3D Printing', [...lines, s.src === 'idea' ? 'Please send a price for the design and print.' : `Quoted on the site: ${inr(p.total)}, about ${p.days} working days`].join('\n'));
+    openBrief('3D Printing', [...lines, s.src === 'idea' ? 'Please send a price for the design and print.' : `Quoted on the site: ${inr(p.total)}, about ${p.days} working days`].join('\n'), s.src === 'model' ? sent : undefined);
   };
   byId('idea').addEventListener('input', () => (byId('ideamsg').hidden = true));
 
@@ -329,6 +329,7 @@ export function initPrinter(): Viewer {
     if (!b || !g) return;
     job++;
     uploaded = false;
+    sent = undefined;
     scale = 1;
     byId('punit').hidden = true;
     up.hidden = true;
@@ -343,7 +344,7 @@ export function initPrinter(): Viewer {
   // ---- uploads ----
   function dropText(name?: string): void {
     setText('dropt', name ?? 'Drop your STL or OBJ here, or click to choose');
-    setText('drops', name ? 'Click to choose a different file' : 'Up to 60 MB. The file stays on your device.');
+    setText('drops', name ? 'Click to choose a different file' : 'Up to 60 MB. We only get it if you send us your brief.');
     byId('drop').classList.toggle('has', !!name);
   }
   const tell = (msg: string, bad = true): void => {
@@ -352,6 +353,7 @@ export function initPrinter(): Viewer {
     up.textContent = msg;
   };
   let job = 0;
+  let sent: File | undefined;
   async function load(f: File | undefined): Promise<void> {
     if (!f) return;
     const mine = ++job;
@@ -365,6 +367,7 @@ export function initPrinter(): Viewer {
       if (mine !== job) return;
       if (P.length < 9 || P.some((v) => !Number.isFinite(v))) throw new Error('no usable triangles');
       uploaded = true;
+      sent = f;
       scale = 1;
       s.src = 'model';
       v3.load(P, f.name);

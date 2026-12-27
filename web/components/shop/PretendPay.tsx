@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { Payment } from '@/lib/orders/schema';
 import { inr } from '@/lib/shop/price';
 
-export default function PretendPay({ id, reference, total, payment }: { id: string; reference: string; total: number; payment: Payment }) {
+export default function PretendPay({ id, reference, total, payment, track }: { track: string; id: string; reference: string; total: number; payment: Payment }) {
   const [now, setNow] = useState(payment);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -26,9 +26,14 @@ export default function PretendPay({ id, reference, total, payment }: { id: stri
       <>
         <h1>Test order placed</h1>
         <p>{`Your reference is ${reference}. This was a test, so no money moved and nothing will be printed.`}</p>
-        <a className="btn hot" href="/shop">
-          Back to the shop
-        </a>
+        <div className="row">
+          <a className="btn hot" href={track}>
+            See your order
+          </a>
+          <a className="btn" href="/shop">
+            Back to the shop
+          </a>
+        </div>
       </>
     );
   return (

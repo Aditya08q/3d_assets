@@ -1,11 +1,16 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import HeroPins from '@/components/shop/HeroPins';
 import NamePreview from '@/components/shop/NamePreview';
 import ProductCard from '@/components/shop/ProductCard';
 import Range from '@/components/shop/Range';
 import { inr } from '@/lib/shop/price';
 import { categories, FOUND, readQuery, search, toCard } from '@/lib/shop/query';
+import { page } from '@/lib/shop/server/seo';
 import { read } from '@/lib/shop/server/store';
+
+export const generateMetadata = (): Metadata => page('/shop', '3D print shop', '3D printed lamps, planters, name gifts, desk gear and toys, made to order in India.', '/shop-assets/img/hero.webp');
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -17,6 +22,10 @@ export default async function ShopHome({ searchParams }: Props) {
   const cats = categories(catalog);
   const found = live.filter((p) => p.credit);
   const nameable = live.filter((p) => p.model?.kind === 'studio' && p.fields && !p.askPhoto).slice(0, 5);
+  const gifts = catalog.occasions.flatMap((o) => {
+    const cover = o.live && live.find((p) => p.id === o.items.find((i) => live.some((x) => x.id === i)));
+    return cover ? [{ ...o, photo: cover.photo }] : [];
+  });
   const words = cats.map((c) => c.name);
   return (
     <main id="home">
@@ -83,6 +92,20 @@ export default async function ShopHome({ searchParams }: Props) {
           </Link>
         ))}
       </section>
+
+      {gifts.length ? (
+        <section className="occasions">
+          <h2>Shop by occasion</h2>
+          <div className="cats" style={{ '--n': Math.min(6, gifts.length) } as CSSProperties}>
+            {gifts.map((o) => (
+              <Link key={o.id} href={`/gifts/${o.id}`}>
+                <img src={o.photo} alt="" loading="lazy" width={800} height={960} />
+                <span>{o.name}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ) : null}
 
       {nameable.length ? <NamePreview products={nameable} /> : null}
 

@@ -20,9 +20,23 @@ export default function ShopFooter({ catalog, cats }: { catalog: Catalog; cats: 
               {c.name}
             </Link>
           ))}
+          {catalog.occasions
+            .filter((o) => o.live)
+            .map((o) => (
+              <Link key={o.id} href={`/gifts/${o.id}`}>
+                {o.name}
+              </Link>
+            ))}
           <a href="/#print">Print your own file</a>
-          <a href="/privacy">Privacy</a>
           <a href="/">Main site</a>
+          <nav aria-label="Help">
+            <Link href="/track">Track your order</Link>
+            <Link href="/contact">Contact</Link>
+            <Link href="/shipping">Shipping</Link>
+            <Link href="/refunds">Returns and refunds</Link>
+            <Link href="/terms">Terms</Link>
+            <Link href="/privacy">Privacy</Link>
+          </nav>
         </div>
       </div>
       <div className="wm" aria-hidden="true">

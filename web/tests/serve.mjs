@@ -27,7 +27,7 @@ export async function serve(env = {}, { test = true } = {}) {
     const { default: pg } = await import('pg');
     const c = new pg.Client(real);
     await c.connect();
-    await c.query('truncate mark.catalog, mark.media, mark.orders, mark.limits');
+    await c.query('truncate mark.catalog, mark.media, mark.orders, mark.limits, mark.files, mark.mails, mark.reviews, mark.visits');
     await c.end();
   }
   let log = '';

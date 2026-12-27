@@ -4,6 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { hashPassword } from '../lib/shop/server/password.ts';
+import { sums } from '../lib/shop/total.ts';
 import { serve } from './serve.mjs';
 
 const password = randomBytes(12).toString('hex');
@@ -15,11 +16,11 @@ let visitor = 1;
 const same = { 'Sec-Fetch-Site': 'same-origin', 'Content-Type': 'application/json' };
 const send = (method, path, body, headers = {}) =>
   fetch(base + path, { method, redirect: 'manual', headers: { ...same, Origin: base, Cookie: cookie, 'X-Forwarded-For': `10.0.0.${visitor}`, ...headers }, body: body && JSON.stringify(body) });
-const person = { name: 'Asha <b>Test</b>', phone: '+91 55555 55555', address: '1 Test Street\n110001', message: 'Ring twice' };
+const person = { name: 'Asha <b>Test</b>', phone: '+91 55555 55555', address: '1 Test Street', pin: '110001', message: 'Ring twice' };
 const enquiry = (change = {}) => ({ kind: 'enquiry', attempt: randomUUID(), name: 'Test Person', email: 'user@example.com', service: 'AI Agents', timeline: 'This month', message: 'Hello', ...change });
 const cart = async (change = {}) => {
-  const { items } = await (await fetch(`${base}/api/shop/products?ids=ribbed`)).json();
-  return { kind: 'order', attempt: randomUUID(), ...person, lines: [{ id: 'ribbed', way: 0, size: 1, qty: 2, text: [] }], total: items[0].price * 2, ...change };
+  const { items, rules } = await (await fetch(`${base}/api/shop/products?ids=ribbed`)).json();
+  return { kind: 'order', attempt: randomUUID(), ...person, lines: [{ id: 'ribbed', way: 0, size: 1, qty: 2, text: [] }], total: sums(items[0].price * 2, rules).total, ...change };
 };
 const orders = async (q = '') => (await send('GET', `/admin/orders${q}`)).text();
 

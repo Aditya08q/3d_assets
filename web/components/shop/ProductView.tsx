@@ -6,6 +6,7 @@ import type { Lum } from '@/lib/shop/engine/view';
 import { FONTS } from '@/lib/shop/line';
 import { fresh, inr, priceOf } from '@/lib/shop/price';
 import type { Choice, Product } from '@/lib/shop/types';
+import { upload } from '@/lib/orders/upload';
 import { useCart } from './Cart';
 import Colours from './Colours';
 import Icon from './Icon';
@@ -13,14 +14,19 @@ import { useStage } from './useStage';
 
 const cm = (mm: number): string => (mm / 10).toFixed(1).replace(/\.0$/, '');
 
-export default function ProductView({ product: p, samplePrices }: { product: Product; samplePrices: boolean }) {
+type Props = { product: Product; samplePrices: boolean; delivery: string; /** The score, linking to the reviews. */ rating?: React.ReactNode; /** WhatsApp button. */ ask?: React.ReactNode };
+
+export default function ProductView({ product: p, samplePrices, delivery, rating, ask }: Props) {
   const cart = useCart();
   const canvas = useRef<HTMLCanvasElement>(null);
   const [choice, setChoice] = useState<Choice>(() => ({ ...fresh(p), ...(p.fonts ? { font: 'script' } : {}) }));
   const [want3d, setWant3d] = useState(true);
   const [on, setOn] = useState(true);
   const [lum, setLum] = useState<{ read: Lum } | null>(null);
-  const [photoNote, setPhotoNote] = useState('Clear, well-lit photos with a plain background work best. Your photo stays in this browser.');
+  const [photoNote, setPhotoNote] = useState('Clear, well-lit photos with a plain background work best.');
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState('');
   const { stage, state, touched, size } = useStage(canvas, p, choice, { pad: 1.42, lum: lum?.read });
 
   const set = (change: Partial<Choice>): void => setChoice((c) => ({ ...c, ...change }));
@@ -36,10 +42,31 @@ export default function ProductView({ product: p, samplePrices }: { product: Pro
       const { readPhoto } = await import('@/lib/shop/engine/view');
       const read = await readPhoto(f);
       setLum({ read });
-      set({ photo: f.name.slice(0, 80) });
+      setPhoto(f);
+      setFailed('');
+      set({ photo: f.name.slice(0, 80), file: undefined });
       setPhotoNote('Here is your photo as a lamp. Turn the light off to see the carved surface.');
     } catch {
       setPhotoNote('That file could not be opened as a picture. Try a JPG or PNG.');
+    }
+  };
+
+  /** The photo is sent now, so that it is with us when the order arrives. */
+  const add = async (without = false): Promise<void> => {
+    if (!photo || choice.file || without || !cart.takesOrders) {
+      cart.add(p, choice);
+      return setFailed('');
+    }
+    setSending(true);
+    setFailed('');
+    try {
+      const { id } = await upload('photo', photo);
+      set({ file: id });
+      cart.add(p, { ...choice, file: id });
+    } catch (e) {
+      setFailed(e instanceof Error ? e.message : 'Your photo was not sent. Try again.');
+    } finally {
+      setSending(false);
     }
   };
 
@@ -96,6 +123,7 @@ export default function ProductView({ product: p, samplePrices }: { product: Pro
           <span>{inr(each)}</span>
           {samplePrices ? <small>sample price</small> : null}
         </p>
+        {rating}
         {p.askPhoto ? (
           <fieldset>
             <legend>Your photo</legend>
@@ -106,6 +134,12 @@ export default function ProductView({ product: p, samplePrices }: { product: Pro
             </label>
             <p className="note" role="status">
               {photoNote}
+            </p>
+            <p className="note">
+              {'It is sent to us when you add this to your cart, and deleted after two days if you do not order. '}
+              <a href="/privacy" target="_blank">
+                Privacy
+              </a>
             </p>
           </fieldset>
         ) : null}
@@ -184,10 +218,20 @@ export default function ProductView({ product: p, samplePrices }: { product: Pro
               +
             </button>
           </div>
-          <button type="button" className="btn hot" onClick={() => cart.add(p, choice)}>
-            {`Add to cart, ${inr(each * choice.qty)}`}
+          <button type="button" className="btn hot" disabled={sending} onClick={() => void add()}>
+            {sending ? 'Sending your photo…' : `Add to cart, ${inr(each * choice.qty)}`}
           </button>
         </div>
+        {failed ? (
+          <div role="alert" className="failed">
+            <p>{failed}</p>
+            <button type="button" className="rm" onClick={() => void add(true)}>
+              Add without the photo, and send it to us later
+            </button>
+          </div>
+        ) : null}
+        <p className="ship">{delivery}</p>
+        {ask}
         <p>{p.about}</p>
         <dl>
           {p.dims || (p.model && state !== 'failed') ? (

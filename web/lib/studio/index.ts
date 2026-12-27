@@ -4,9 +4,10 @@
 // read state set up by earlier ones (e.g. the story steers the hero swarm).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { send } from '@/lib/orders/send';
+import { NotSent, send } from '@/lib/orders/send';
 import { initAdPreview, initBillboards } from './billboards';
 import { initChat } from './chat';
+import { attach, attached, forgetUpload, sendAttached, tooBig } from './brief';
 import { choreo } from './choreo';
 import { byId, h, input, qsa, setKids } from './dom';
 import { DroneSky } from './drones';
@@ -38,21 +39,29 @@ function initContact(): void {
     e.preventDefault();
     if (busy) return;
     busy = true;
-    say('Sending…');
-    send({
-      kind: 'enquiry',
-      name: input('cname').value,
-      email: input('cemail').value,
-      service: byId<HTMLSelectElement>('csvc').value,
-      timeline: byId<HTMLSelectElement>('ctime').value,
-      message: byId<HTMLTextAreaElement>('cmsg').value,
-      website: input('cweb').value,
-    })
+    say(attached() ? 'Sending your file…' : 'Sending…');
+    sendAttached()
+      .then((files) =>
+        send({
+          files,
+          kind: 'enquiry',
+          name: input('cname').value,
+          email: input('cemail').value,
+          service: byId<HTMLSelectElement>('csvc').value,
+          timeline: byId<HTMLSelectElement>('ctime').value,
+          message: byId<HTMLTextAreaElement>('cmsg').value.slice(0, 3800) + tooBig(),
+          website: input('cweb').value,
+        }),
+      )
       .then(({ ref }) => {
         say(`Got it, thank you. Your reference is ${ref}.`);
         form.reset();
+        attach();
       })
-      .catch((x: unknown) => say(x instanceof Error ? x.message : 'Something went wrong. Try again.'))
+      .catch((x: unknown) => {
+        if (x instanceof NotSent && x.field === 'File') forgetUpload();
+        say(x instanceof Error ? x.message : 'Something went wrong. Try again.');
+      })
       .finally(() => (busy = false));
   });
 }

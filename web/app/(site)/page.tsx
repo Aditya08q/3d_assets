@@ -1,5 +1,7 @@
 import { connection } from 'next/server';
 import TestBadge from '@/components/TestBadge';
+import Visits from '@/components/Visits';
+import { read } from '@/lib/shop/server/store';
 import StudioRuntime from '@/components/StudioRuntime';
 import Loader from '@/components/sections/Loader';
 import SkipLink from '@/components/sections/SkipLink';
@@ -32,6 +34,7 @@ import Footer from '@/components/sections/Footer';
 export default async function Home() {
   // Render per request so the proxy's CSP nonce reaches Next's own scripts.
   await connection();
+  const { business } = (await read()).settings;
   return (
     <>
       <Loader />
@@ -59,9 +62,10 @@ export default async function Home() {
       <Printing3D />
       <QuoteBuilder />
       <Process />
-      <Contact />
+      <Contact business={business} />
       <Footer />
       <TestBadge />
+      <Visits />
       <StudioRuntime />
     </>
   );

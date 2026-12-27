@@ -8,14 +8,17 @@ import { usePathname, useRouter } from 'next/navigation';
 import type { Sent } from '@/lib/orders/send';
 import { describe } from '@/lib/shop/line';
 import { inr, priceOf } from '@/lib/shop/price';
+import { type Offer, type Rules, sums } from '@/lib/shop/total';
+import { countStep } from '@/components/Visits';
 import type { Card } from '@/lib/shop/query';
 import type { CartLine, Choice } from '@/lib/shop/types';
 import Checkout from './Checkout';
+import Extras, { Totals } from './Extras';
 import Icon from './Icon';
 
 const KEY = 'mark-cart';
 const MAX_QTY = 99;
-type Cart = { count: number; add: (p: Card, c: Choice) => void; open: () => void };
+type Cart = { count: number; /** The site can take orders and files. */ takesOrders: boolean; add: (p: Card, c: Choice) => void; open: () => void };
 const Context = createContext<Cart | null>(null);
 
 export function useCart(): Cart {
@@ -25,7 +28,7 @@ export function useCart(): Cart {
 }
 
 const same = (a: CartLine, b: CartLine): boolean => {
-  const key = ({ id, way, size, text, font, pose, photo }: CartLine): string => JSON.stringify([id, way, size, text, font ?? '', pose ?? 0, photo ?? '']);
+  const key = ({ id, way, size, text, font, pose, photo, file }: CartLine): string => JSON.stringify([id, way, size, text, font ?? '', pose ?? 0, photo ?? '', file ?? '']);
   return key(a) === key(b);
 };
 const isLine = (v: unknown): v is CartLine => {
@@ -49,7 +52,11 @@ function load(): CartLine[] {
 }
 
 /** open: the site can take orders (it has a database). */
-export function CartProvider({ children, samplePrices, open: takesOrders }: Readonly<{ children: React.ReactNode; samplePrices: boolean; open: boolean }>) {
+export function CartProvider({ children, samplePrices, open: takesOrders, rules: r0 }: Readonly<{ children: React.ReactNode; samplePrices: boolean; open: boolean; rules: Rules }>) {
+  const [rules, setRules] = useState(r0);
+  const [offer, setOffer] = useState<Offer | null>(null);
+  const [wrap, setWrap] = useState(false);
+  const [giftNote, setGiftNote] = useState('');
   const [lines, setLines] = useState<CartLine[]>([]);
   const [known, setKnown] = useState<Record<string, Card>>({});
   const [ready, setReady] = useState(false);
@@ -68,7 +75,8 @@ export function CartProvider({ children, samplePrices, open: takesOrders }: Read
     try {
       const r = await fetch(`/api/shop/products?ids=${encodeURIComponent(ids.join(','))}`);
       if (!r.ok) return;
-      const { items } = (await r.json()) as { items: Card[] };
+      const { items, rules: now } = (await r.json()) as { items: Card[]; rules: Rules };
+      setRules(now);
       const map = Object.fromEntries(items.map((p) => [p.id, p]));
       setKnown((k) => ({ ...k, ...map }));
       setLines((l) => l.filter((x) => !ids.includes(x.id) || map[x.id]?.ways[x.way]));
@@ -115,6 +123,7 @@ export function CartProvider({ children, samplePrices, open: takesOrders }: Read
       const i = l.findIndex((x) => same(x, line));
       return i < 0 ? [...l, line] : l.map((x, j) => (j === i ? { ...x, qty: Math.min(MAX_QTY, x.qty + line.qty) } : x));
     });
+    countStep('cart');
     setToast((x) => ({ text: `${p.name} added to your cart`, n: x.n + 1 }));
   }, []);
   const open = useCallback(() => {
@@ -128,21 +137,26 @@ export function CartProvider({ children, samplePrices, open: takesOrders }: Read
     setLines((l) => l.flatMap((x, j) => (j !== i ? [x] : x.qty + by < 1 ? [] : [{ ...x, qty: Math.min(MAX_QTY, x.qty + by) }])));
 
   const count = lines.reduce((n, l) => n + l.qty, 0);
-  const cart = useMemo(() => ({ count, add, open }), [count, add, open]);
+  const cart = useMemo(() => ({ count, takesOrders, add, open }), [count, takesOrders, add, open]);
   const rows = lines.flatMap((l, i) => (known[l.id] ? [{ l, i, p: known[l.id] }] : []));
-  const total = rows.reduce((n, { l, p }) => n + priceOf(p, l) * l.qty, 0);
+  const sum = sums(
+    rows.reduce((n, { l, p }) => n + priceOf(p, l) * l.qty, 0),
+    rules,
+    { offer: offer ?? undefined, wrap },
+  );
 
-  const sent = ({ ref, pay }: Sent): void => {
+  const sent = ({ ref, pay, track }: Sent): void => {
     setLines([]);
     setPaying(false);
-    if (!pay) return setPlaced(ref);
+    const next = pay ?? track;
+    if (!next) return setPlaced(ref);
     // Leaving straight away, so the emptied cart is saved here and not by the effect.
     try {
       sessionStorage.removeItem(KEY);
     } catch {
       /* storage blocked: nothing was saved */
     }
-    location.assign(pay);
+    location.assign(next);
   };
 
   return (
@@ -159,11 +173,13 @@ export function CartProvider({ children, samplePrices, open: takesOrders }: Read
           {paying && rows.length ? (
             <Checkout
               lines={rows.map((r) => r.l)}
-              total={total}
+              sum={sum}
+              extras={{ coupon: offer && sum.discount ? offer.code : '', wrap: sum.wrap > 0 || (wrap && rules.gift.on), giftNote }}
               samplePrices={samplePrices}
               onBack={() => setPaying(false)}
               onChanged={() => void refresh(lines)}
               onSent={sent}
+              onCoupon={() => setOffer(null)}
             />
           ) : (
             <>
@@ -194,7 +210,7 @@ export function CartProvider({ children, samplePrices, open: takesOrders }: Read
                 ))}
                 {placed ? (
                   <div className="empty">
-                    <p>{`Thank you. Your reference is ${placed}. We will contact you to confirm the price, delivery and payment.`}</p>
+                    <p>{`Thank you. Your reference is ${placed}.`}</p>
                   </div>
                 ) : null}
                 {rows.length || placed ? null : (
@@ -215,11 +231,17 @@ export function CartProvider({ children, samplePrices, open: takesOrders }: Read
               </div>
               {rows.length ? (
                 <div className="sum">
-                  <div>
-                    <span>Total</span>
-                    <span>{inr(total)}</span>
-                  </div>
-                  <button type="button" className={takesOrders ? 'btn hot' : 'btn'} disabled={!takesOrders} onClick={() => setPaying(true)}>
+                  <Extras rules={rules} items={sum.items} offer={offer} onOffer={setOffer} wrap={wrap} onWrap={setWrap} giftNote={giftNote} onGiftNote={setGiftNote} />
+                  <Totals sum={sum} rules={rules} />
+                  <button
+                    type="button"
+                    className={takesOrders ? 'btn hot' : 'btn'}
+                    disabled={!takesOrders}
+                    onClick={() => {
+                      countStep('checkout');
+                      setPaying(true);
+                    }}
+                  >
                     Checkout
                   </button>
                   <p>{`${takesOrders ? '' : 'Checkout is not switched on yet. '}${samplePrices ? 'Prices are samples. ' : ''}`}</p>

@@ -15,9 +15,10 @@
 | **P1.5** | Port the legacy behaviour script into typed React/TypeScript: generated markup becomes server-rendered JSX (procedural art seeded so server and client agree), behaviour becomes 18 strict modules under `web/lib/studio/`, content moves to `web/lib/content/`. No HTML strings anywhere; `@ts-nocheck` file and every lint exception removed. Done in one PR, verified against the previous build: identical DOM at boot and after 16 scripted interactions. | **Done (2026-12-22)** — PR into `feat/nextjs-ts` / `dev` |
 | **P1.6** | 3D print shop: `/shop`, a rail in the 3D Printing section, and an owner-only `/admin` for the catalog. | In review |
 | **P2** | Database, contact enquiries and shop orders with owner alerts, test mode, page cache for traffic ([`docs/backend.md`](docs/backend.md)). | In review |
-| **P2.1** | Real payment (Razorpay) behind the same checkout; drone-show form when that service opens. | Planned |
+| **P2.1** | Shop features: customer files, delivery charge, policy pages, order page and emails, WhatsApp, reviews, coupons, gift wrap, gift pages, search data, cookie-less visitor counts, and the Razorpay adapter ([`docs/backend.md`](docs/backend.md) §5). | In review |
+| **P2.2** | Switch Razorpay on (needs the owner's account); drone-show form when that service opens. | Planned |
 | **P3** | Own-backend live AI chat agent (replaces the artifact-only live mode): server-side key, pinned model, per-IP rate limit, daily spend cap, prompt versioned in repo, AI disclosure. | Planned |
-| **P4** | Analytics with consent banner; UTM conventions for the studio's campaigns. | Planned |
+| **P4** | Analytics that follow visitors, with consent banner; UTM conventions for the studio's campaigns. | Planned |
 | **P5** | Code-split three.js (largest chunk) and lazy-load per-service tools; upgrade three.js beyond r128 with a visual regression pass. | Later |
 
 ---
@@ -38,3 +39,5 @@
 - Final brand name and domain (the site currently says "Mark").
 - Hosting provider for P1.
 - Which email address gets order alerts.
+- Business name, address, phone, WhatsApp number and complaints contact for the policy pages.
+- Real delivery charge and days, and whether the draft refund rules are right.

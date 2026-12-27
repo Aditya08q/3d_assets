@@ -17,7 +17,10 @@ This is **test mode**. A yellow "Test mode" label shows on every page.
 |---|---|---|
 | Database | A small Postgres inside the site, files in `web/scratch/db` | `DATABASE_URL` |
 | Email alerts | Printed in the terminal, not sent | `RESEND_API_KEY`, `ALERT_EMAIL_TO` |
-| Payment | `/pay/<id>`: "Payment works" or "Payment fails", charges nobody | Not built yet (§5) |
+| Payment | `/pay/<id>`: "Payment works" or "Payment fails", charges nobody. With Razorpay test keys: Razorpay's own test page | Razorpay live keys (§5) |
+| Emails to customers | Written but not sent; read them in `/admin/orders` | `RESEND_API_KEY`, `ALERT_EMAIL_FROM`, `SITE_URL` (§4) |
+| Photos and 3D files | In the stand-in database | In `DATABASE_URL` (§4) |
+| Delivery charge, days, business details | Samples and "Not added yet", set in `/admin/details` | The same page |
 
 **Why it cannot pass as real:** test mode switches itself off as soon as `DATABASE_URL` points at another computer, whatever `MARK_TEST_MODE` says. `npm start` never turns it on. Orders made in test mode are marked TEST for good, and the database itself refuses a pretend payment on a real order. The stand-in database is a development dependency, so `npm ci --omit=dev` leaves it out.
 
@@ -32,7 +35,11 @@ One gap to know about: a live site whose database is on the *same* computer woul
 | `ADMIN_PASSWORD_HASH`, `ADMIN_SESSION_SECRET` | Live | From `npm run admin:password` |
 | `RESEND_API_KEY`, `ALERT_EMAIL_TO` | For alerts | Resend key, and where alerts go |
 | `ALERT_EMAIL_FROM` | With your own domain | Sender on a domain verified at Resend |
-| `SITE_URL` | Optional | Puts a link to the Orders page in alerts |
+| `SITE_URL` | Live | The site's https address. Needed for customer emails, real payment, the sitemap and Google |
+| `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | For payment | From the Razorpay dashboard. `rzp_test_` keys work only in test mode, `rzp_live_` keys only outside it |
+| `RAZORPAY_WEBHOOK_SECRET` | For live payment | The secret you typed when adding the webhook |
+| `RAZORPAY_LIVE` | For live payment | `on`, set by you after a full purchase with test keys worked |
+| `UPLOADS_MB` | Optional | Space for customers' files. Default `600`. Uploads stop there, so orders always fit |
 | `TRUSTED_PROXIES` | If more than one proxy is in front | `2` for Cloudflare plus the host. Default `1`. Wrong values make strangers share one limit |
 | `WEB_CONCURRENCY` | Optional | Web processes, one per processor core. Default `1`; allow 500 MB of memory for each |
 | `DATABASE_POOL` | Optional | Connections per process. Default `10` |
@@ -42,7 +49,7 @@ One gap to know about: a live site whose database is on the *same* computer woul
 1. Create the database, set `DATABASE_URL`, and run `npm run db:setup`. Run it again after every update that adds a step to `db/schema.ts`; it only adds what is missing.
 2. Set the other names above on the host. Build with `npm ci && npm run build`, start with `npm start`.
 3. Point the host's health check at `/api/health`.
-4. Turn off "sample prices" in the admin panel once the prices are real, and replace the placeholder email and phone in `components/sections/Contact.tsx`.
+4. In the admin panel, fill in **Shop details** (business, delivery, gift wrap), turn off "sample prices" under Categories once the prices are real, and read the four policy pages. They are drafts until you agree with them.
 5. Send yourself one enquiry and one order, then delete them in the Orders page.
 
 **Host:** a Node server that is always on, with at least 1 GB of memory. The page cache (§6) lives in `server.mjs`, so hosts that run each request as a separate function (Vercel) would work without it and rebuild every page.
@@ -56,11 +63,24 @@ One gap to know about: a live site whose database is on the *same* computer woul
 - Pressing Send twice, or trying again after a lost connection, saves one order.
 - Limits: 10 messages per visitor in 10 minutes and 5,000 a day for the whole site (`app/api/orders/route.ts`), plus a hidden field that catches simple bots.
 - Alerts name the order and its total, never the customer. Orders close together share one email. A failed alert is tried again with the next order or when the Orders page is opened.
+- **Files** (`lib/orders/files.ts`): a photo (8 MB) is sent when its product goes into the cart, a 3D file (20 MB) when a brief is sent. Types are read from the contents. An order claims each file once; only the signed-in owner can download it. Deleted after 2 days if nobody orders, or 60 days after the order is finished.
+- **The customer's order page** `/order/<token>` shows status, parcel, price and payment, but no name, phone or address. `/track` finds it from the reference and phone number, 10 tries per visitor in 15 minutes.
+- **Emails to customers** (`lib/orders/mails.ts`): received, paid, on its way, cancelled. Queued with the order, tried up to 10 times, and sent only from your own verified domain. They repeat nothing the customer typed.
+- **Reviews**: a customer writes them from their order page once the order is Done, and they show after the owner approves. Test reviews never show on a live site.
+- **Visitor numbers** (`lib/server/visits.ts`, `/admin/visitors`): counts per day of pages, visits, sources and steps. No cookie, address, device or id is stored, and Do Not Track and Global Privacy Control are respected.
 - Enquiries are deleted after 12 months. Orders stay until the owner deletes them. `/privacy` tells customers this; change both together (`KEEP_ENQUIRIES` in `lib/orders/store.ts`).
 
 ## 5. Payment
 
-Without test mode, checkout saves the order and says that the studio will confirm price, delivery and payment. Real payment needs a Razorpay adapter: create a payment link for the order, and mark the order paid only from Razorpay's signed webhook. Build it against a Razorpay test account, add a `paid` state in a new step of `db/schema.ts`, and send customers to that link where `/pay/<id>` is used now.
+`lib/orders/pay.ts` picks one of three: the dummy page (test mode), Razorpay, or none (the order is saved and you arrange payment). The Orders page says why when keys are set but not used.
+
+With Razorpay, each order gets one payment link. Customers pay on Razorpay's page, so no card or UPI detail reaches this site. An order becomes paid only after the server asks Razorpay for the link and the state, amount and currency match, whether the hint came from the customer returning or from the webhook. Cancelling an order closes its link. **Refunds are made by hand** in the Razorpay dashboard.
+
+**It has been tested against a stand-in that follows Razorpay's documentation, not against Razorpay itself.** To switch it on:
+
+1. Open a Razorpay account and copy the test keys into `web/.env.local`. Run `npm run preview`, place an order and pay it with Razorpay's test card.
+2. When Razorpay has approved the business, set the live keys, `SITE_URL` and a webhook to `<SITE_URL>/api/pay/razorpay` for the event `payment_link.paid`, with its secret in `RAZORPAY_WEBHOOK_SECRET`.
+3. Set `RAZORPAY_LIVE=on`, buy something small yourself and refund it.
 
 ## 6. Traffic
 
@@ -74,8 +94,10 @@ Every page needs its own security nonce, so Next.js builds it for each visitor. 
 | 1,000 people asking for the home page again and again without pause | About 1,000 pages a second, 0 failed |
 | 1,000 orders in the same instant | All 1,000 saved, slowest 1.5 s |
 
+After the shop features of the same day (delivery, uploads, visit counts), 1,000 visitors for 35 s: 37,290 requests, 0 failed; home page 95 of 100 within 1.7 s.
+
 What limits it: one processor core for pages, then the line. A first visit to the home page needs 132 KB of HTML plus its files, so a CDN in front helps most after that. The numbers leave out internet distance and a remote database.
 
 ## 7. Checks
 
-`tests/orders.test.mjs`, `tests/orders.server.test.mjs`, `tests/pageCache.test.mjs`. Server tests use the stand-in database; `TEST_DATABASE_URL` runs them on a real local Postgres (its tables are emptied).
+`tests/orders.test.mjs`, `tests/orders.server.test.mjs`, `tests/features.server.test.mjs`, `tests/pageCache.test.mjs`. Server tests use the stand-in database; `TEST_DATABASE_URL` runs them on a real local Postgres (its tables are emptied).

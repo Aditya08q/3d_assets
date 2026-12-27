@@ -49,6 +49,7 @@ export function stamp(page, nonce, gzip) {
   return { csp, body: Buffer.concat([GZIP_HEAD, ...page.packed.flatMap((b, i) => (i ? [block, b] : [b])), GZIP_END, tail]) };
 }
 
+const PAGES = new Set(['/', '/privacy', '/shipping', '/refunds', '/terms', '/contact', '/track']);
 const WORDS = ['cat', 'q', 'sort', 'page'];
 /** The one address a public page is kept under, or null for everything else. Other
  *  query words (such as ad campaign tags) do not change the page. */
@@ -62,7 +63,7 @@ export function keyOf(method, url, headers) {
   } catch {
     return null;
   }
-  if (u.pathname === '/' || u.pathname === '/privacy' || /^\/shop\/[a-z0-9-]{1,60}$/.test(u.pathname)) return u.pathname;
+  if (PAGES.has(u.pathname) || /^\/(?:shop|gifts)\/[a-z0-9-]{1,60}$/.test(u.pathname)) return u.pathname;
   if (u.pathname !== '/shop') return null;
   const p = new URLSearchParams();
   for (const k of WORDS) {

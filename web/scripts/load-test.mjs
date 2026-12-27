@@ -4,6 +4,7 @@
 import http from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { sums } from '../lib/shop/total.ts';
 
 const visitors = Number(process.argv[2]) || 1000;
 const seconds = Number(process.argv[3]) || 40;
@@ -46,6 +47,7 @@ if (code !== 200 || !home.includes('Test mode')) {
 }
 const files = [...new Set([...home.matchAll(/<(?:script|link|img)\b(?![^>]*loading="lazy")[^>]*?(?:src|href)="(\/[^"]+\.(?:js|css|woff2|webp|png|jpg)[^"]*)"/g)].map((m) => m[1]))];
 const { items } = JSON.parse((await ask(probe, '10.9.9.9', 'warm-up', '/api/shop/products', null, { plain: true })).text);
+const { rules } = JSON.parse((await ask(probe, '10.9.9.9', 'warm-up', '/api/shop/products?ids=', null, { plain: true })).text);
 const plain = items.filter((p) => !p.fields && !p.askPhoto && !p.sizes);
 
 const end = Date.now() + RAMP_MS + seconds * 1000;
@@ -63,13 +65,14 @@ async function visitor(n) {
     await ask(agent, who, 'shop page', '/shop');
     await think();
     await ask(agent, who, 'product page', `/shop/${p.id}`);
+    await ask(agent, who, 'visit count', '/api/visit', { path: `/shop/${p.id}` });
     await ask(agent, who, 'photo', p.photo);
     await think();
     await ask(agent, who, 'search', `/api/shop/products?q=${encodeURIComponent(p.name.split(' ')[0])}`);
     if (!ordered && n % 10 === 0) {
       ordered = true;
       const b = plain[n % plain.length];
-      await ask(agent, who, 'order', '/api/orders', { kind: 'order', attempt: randomUUID(), name: `Load Test ${n}`, phone: '5555555555', address: 'Load test', lines: [{ id: b.id, way: 0, size: 0, qty: 1, text: [], pose: 0 }], total: b.price });
+      await ask(agent, who, 'order', '/api/orders', { kind: 'order', attempt: randomUUID(), name: `Load Test ${n}`, phone: '5555555555', address: 'Load test', pin: '110001', lines: [{ id: b.id, way: 0, size: 0, qty: 1, text: [], pose: 0 }], total: sums(b.price, rules).total });
     }
   }
   agent.destroy();
@@ -89,6 +92,6 @@ console.table(
     }),
   ),
 );
-const bad = Object.entries(codes).filter(([k]) => !/ 20[01]$/.test(k));
+const bad = Object.entries(codes).filter(([k]) => !/ 20[014]$/.test(k));
 console.log(`${visitors} visitors, ${total} requests in ${took.toFixed(0)} s (${Math.round(total / took)} a second). Failed: ${bad.length ? JSON.stringify(Object.fromEntries(bad)) : 'none'}`);
 process.exit(bad.length ? 1 : 0);

@@ -5,8 +5,9 @@ The shop sells ready-to-order prints. It appears in three places that all read t
 | Where | What |
 |---|---|
 | Main site, 3D Printing section (`components/PrintShop.tsx`) | A rail of featured products, the categories and "Browse the shop" |
-| `/shop`, `/shop/<id>` (`app/(shop)/shop`) | The full shop: search, filters, sorting, live 3D view, cart |
-| `/admin` (`app/(shop)/admin`) | Add, edit, copy, hide, reorder, reprice and delete products; categories; the notice line |
+| `/shop`, `/shop/<id>` (`app/(shop)/(store)/shop`) | The full shop: search, filters, sorting, live 3D view, cart |
+| `/gifts/<id>`, `/order/<token>`, `/track`, `/contact`, `/shipping`, `/refunds`, `/terms`, `/privacy` (`app/(shop)/(store)`) | Festival pages, the customer's order page, and the pages the law and payment companies ask for |
+| `/admin` (`app/(shop)/admin`) | Add, edit, copy, hide, reorder, reprice and delete products; categories; the notice line; orders; gift pages; reviews; visitor numbers; shop details (business, WhatsApp, delivery, gift wrap, coupons) |
 
 `app/(site)` and `app/(shop)` are separate root layouts, so neither one's CSS reaches the other. Links between them are plain `<a>` tags (a full page load).
 
@@ -35,6 +36,8 @@ In the database ([`backend.md`](backend.md)). `lib/shop/seed.json` ships with th
 |---|---|
 | `lib/shop/types.ts`, `schema.ts`, `licences.ts` | The catalog's shape, the validation every save passes, and the licences that allow selling prints |
 | `lib/shop/price.ts`, `query.ts` | Every price rule; search, sorting, paging |
+| `lib/shop/total.ts` | What an order costs: products, coupon, gift wrap, delivery. The cart and the server both use it |
+| `lib/shop/server/seo.ts` | Titles, link previews and product data for Google. Off in test mode and while prices are samples |
 | `lib/shop/server/store.ts` | Reading, saving, undo, uploads |
 | `lib/shop/server/password.ts`, `session.ts`, `api.ts` | Password and token checks, sign-in, the checks around each admin endpoint |
 | `app/api/admin/*`, `app/api/shop/products`, `app/media/[file]` | Admin endpoints, public product list, uploaded files |
@@ -52,8 +55,8 @@ Each one must have the design's name, the designer, a link and a licence from th
 - **Sign-in:** one owner account. Five wrong passwords lock that address out for 15 minutes, and checks run one at a time. The count is in the database, so a restart does not clear it. It relies on the host's proxy setting `X-Forwarded-For` (`TRUSTED_PROXIES` in `backend.md`).
 - **Session:** 8 hours, signed with HMAC-SHA256, in a `__Host-` cookie that is `HttpOnly`, `Secure` and `SameSite=Strict`.
 - **Every admin endpoint** checks that the request came from this site and that the owner is signed in, caps the body while reading it, and validates every field again. Admin pages check the sign-in on their own as well.
-- **Uploads:** pictures are recognised by their first bytes (WebP, JPEG, PNG; no SVG), served with a fixed type, `nosniff` and a sandbox policy. The browser re-encodes them first, which removes location data. STL/OBJ files are never sent: only the light mesh made from them.
-- **Customers:** the cart stays in the browser tab (`sessionStorage`), because it can hold a typed name. A photo chosen for the photo lamp never leaves the device. Checkout sends the order to `/api/orders` ([`backend.md`](backend.md) §4).
+- **Uploads:** pictures are recognised by their first bytes (WebP, JPEG, PNG; no SVG), served with a fixed type, `nosniff` and a sandbox policy. The browser re-encodes them first, which removes location data. STL/OBJ files added in the panel are never sent: only the light mesh made from them.
+- **Customers:** the cart stays in the browser tab (`sessionStorage`), because it can hold a typed name. A photo chosen for the photo lamp is sent when the lamp goes into the cart, re-encoded first, which removes its location. Coupon codes are checked by the server and never listed in the browser. Checkout sends the order to `/api/orders` ([`backend.md`](backend.md) §4).
 
 ## 6. Checks
 

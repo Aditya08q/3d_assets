@@ -54,7 +54,7 @@ npm test                        # after build: CSP + headers + nonce + no third-
 | `print` | `Printing3D` | STL/OBJ upload with file units, live layer-by-layer preview, six-step order (`PrintConfigurator`: part, material, quality, finish, order, review) with instant price, sent to the contact form. A rail of products from the shop sits above it ([`shop.md`](shop.md)) |
 | `quote` | `QuoteBuilder` | Quote builder per service |
 | `process` | `Process` | Process steps and FAQ |
-| `contact` | `Contact` | Contact form |
+| `contact` | `Contact` | Contact form. Email, phone and WhatsApp come from the shop's admin panel |
 
 **Coming-soon lock.** Services listed in `COMING_SOON` (`web/lib/content/services.ts`) keep their page visible behind a see-through lock (`web/components/ComingSoon.tsx`); the content is `inert`, their quote-builder tabs are disabled, and lists show a tag. Remove an id from that list to open the service.
 
@@ -70,7 +70,7 @@ After hydration `StudioRuntime` calls `initStudio()` from `lib/studio/index.ts` 
 |---|---|
 | `hero3d.ts` | WebGL swarm + quadcopter, formation carousel |
 | `swarm.ts`, `shapes.ts`, `drones.ts` | 2D drone sky, formation shapes, 3-step show planner |
-| `brief.ts` | Fills the contact form from the chat demo or a print quote |
+| `brief.ts` | Fills the contact form from the chat demo or a print quote, and carries the 3D file |
 | `chat.ts` | Chat demo (scripted personas; live replies only inside a Claude artifact host) |
 | `billboards.ts` | Ad rotation, week planner, India map, try-your-ad preview |
 | `printer.ts` | 3D-print order form: one `Spec` object, redrawn on every change (rules, prices and spec sheet live in `lib/content/printing.ts`) |
@@ -90,7 +90,7 @@ The port was checked against the previous build with a scripted Chrome run (fixe
 |---|---|---|
 | Contact / drone-planner / quote forms | Rendered back as a confirmation with `textContent` | **No** (P2 adds delivery via a server route) |
 | Chat input | Scripted replies; live replies only when hosted as a Claude artifact (`window.claude`) | Only in that host |
-| STL/OBJ upload | Parsed in-browser (60 MB cap) | No |
+| STL/OBJ upload | Parsed in-browser (60 MB cap). Attached to the contact form, up to 20 MB ([`backend.md`](backend.md) §4) | Only when the visitor sends the brief |
 | Billboard image upload | `blob:` object URL | No |
 | Language / lighting choice | `localStorage` `mark-lang`, `mark-light` | No |
 
