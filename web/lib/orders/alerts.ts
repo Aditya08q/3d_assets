@@ -5,7 +5,6 @@
 import { sql } from '@/lib/server/db';
 import { testMode } from '@/lib/server/mode';
 import { inr } from '@/lib/shop/price';
-import { tidy } from './store';
 
 /** Orders that arrive this soon after an alert share the next one. */
 const GATHER_MS = 20_000;
@@ -62,7 +61,6 @@ export function sendAlerts(): Promise<void> {
   held.markAlerts ??= (async () => {
     try {
       while (await sendOnce()) await new Promise((r) => setTimeout(r, GATHER_MS).unref());
-      await tidy();
     } catch (e) {
       console.error('order alert not sent:', e instanceof Error ? e.message : 'unknown error');
     } finally {

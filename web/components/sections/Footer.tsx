@@ -25,6 +25,14 @@ export default function Footer() {
           <a href="#contact">{'Contact'}</a>
         </div>{' '}
         <div>
+          <b>{'Shop help'}</b>
+          <a href="/track">{'Track your order'}</a>
+          <a href="/shipping">{'Shipping'}</a>
+          <a href="/refunds">{'Returns and refunds'}</a>
+          <a href="/terms">{'Terms'}</a>
+          <a href="/privacy">{'Privacy'}</a>
+        </div>{' '}
+        <div>
           <b>{'Social'}</b>
           <a href="#contact">{'Instagram'}</a>
           <a href="#contact">{'LinkedIn'}</a>

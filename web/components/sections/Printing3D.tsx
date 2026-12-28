@@ -68,7 +68,7 @@ export default function Printing3D() {
               </svg>
               <span>
                 <b id="dropt">{'Drop your STL or OBJ here, or click to choose'}</b>
-                <small id="drops">{'Up to 60 MB. The file stays on your device.'}</small>
+                <small id="drops">{'Up to 60 MB. We only get it if you send us your brief.'}</small>
               </span>
             </label>
             <p className="upmsg" id="upmsg" role="status" hidden></p>

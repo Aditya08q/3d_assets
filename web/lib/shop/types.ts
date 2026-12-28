@@ -61,7 +61,24 @@ export type Product = {
 };
 
 export type Category = { id: string; name: string; cover: string };
-export type Settings = { notice: string; samplePrices: boolean };
+/** What the law and the payment company want customers to see. Empty until the owner fills it in. */
+export type Business = {
+  name: string;
+  address: string;
+  email: string;
+  phone: string;
+  /** Digits only, with the country code: 91XXXXXXXXXX. Empty hides every WhatsApp button. */
+  whatsapp: string;
+  /** The person customers can complain to (Consumer Protection (E-Commerce) Rules, 2020). */
+  officer: string;
+};
+/** Rupees and working days. Orders of freeFrom or more travel free; 0 means never. */
+export type Delivery = { fee: number; freeFrom: number; make: [number, number]; ship: [number, number] };
+export type Gift = { on: boolean; price: number };
+export type Coupon = { code: string; kind: 'percent' | 'amount'; value: number; min: number; until: string; on: boolean };
+export type Settings = { notice: string; samplePrices: boolean; business: Business; delivery: Delivery; gift: Gift; coupons: Coupon[] };
+/** A gift page such as /gifts/diwali. */
+export type Occasion = { id: string; name: string; line: string; live: boolean; items: string[] };
 export type Catalog = {
   version: 1;
   /** Goes up by one on every save. */
@@ -69,10 +86,11 @@ export type Catalog = {
   updatedAt: string;
   settings: Settings;
   cats: Category[];
+  occasions: Occasion[];
   /** In display order: the first product is shown first. */
   items: Product[];
 };
 
 /** What a customer chose. */
-export type Choice = { way: number; size: number; qty: number; text: string[]; font?: string; pose?: number; photo?: string };
+export type Choice = { way: number; size: number; qty: number; text: string[]; font?: string; pose?: number; photo?: string; /** The uploaded photo, once it is sent. */ file?: string };
 export type CartLine = Choice & { id: string };

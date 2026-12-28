@@ -2,7 +2,7 @@
 // file and every admin request. Unknown keys are dropped, text is trimmed and
 // capped, links must be https and pictures and models must be on our own origin.
 import { LICENCES } from './licences.ts';
-import type { Catalog, Category, Credit, Field, ModelRef, Product, Settings, Size, Way } from './types';
+import type { Business, Catalog, Category, Coupon, Credit, Delivery, Field, Gift, ModelRef, Occasion, Product, Settings, Size, Way } from './types';
 
 export class Invalid extends Error {
   field: string;
@@ -12,12 +12,21 @@ export class Invalid extends Error {
   }
 }
 
-export const LIMITS = { products: 5000, cats: 40, ways: 12, colours: 6, sizes: 6, fields: 2, poses: 6, price: 1_000_000 } as const;
+export const LIMITS = { products: 5000, cats: 40, ways: 12, colours: 6, sizes: 6, fields: 2, poses: 6, price: 1_000_000, coupons: 50, occasions: 24, picks: 60 } as const;
 
 const ID = /^[a-z0-9][a-z0-9-]{0,59}$/;
 const HEX = /^#[0-9a-f]{6}$/;
 const IMAGE = /^\/(?:shop-assets\/img\/[a-z0-9-]{1,60}|media\/[0-9a-f]{32})\.(?:webp|jpg|png)$/;
 const MESH = /^\/(?:shop-assets\/models\/[a-z0-9-]{1,60}|media\/[0-9a-f]{32})\.json$/;
+/** Gift pages a shop starts with. A product that is gone or hidden is skipped. */
+const OCCASIONS: Occasion[] = [
+  { id: 'diwali', name: 'Diwali', line: 'Tealights, lamps and festive pieces for the home and the puja shelf.', live: true, items: ['lotus', 'om', 'shubh', 'jali', 'moon', 'ruffle', 'slantshade', 'coasters'] },
+  { id: 'raksha-bandhan', name: 'Raksha Bandhan', line: 'Small gifts with a name on them, for brothers and sisters.', live: true, items: ['keychain', 'bracelet', 'puzzle', 'flip', 'photo', 'robot', 'xo', 'warrior'] },
+  { id: 'birthday', name: 'Birthdays', line: 'Cake toppers, name gifts and toys for every age.', live: true, items: ['topper', 'puzzle', 'keychain', 'rex', 'octopus', 'astronaut', 'photo', 'chess'] },
+  { id: 'wedding', name: 'Weddings', line: 'Two names, one gift: for the couple, the cake and the new home.', live: true, items: ['flip', 'topper', 'house', 'photo', 'heart', 'moon', 'bubble'] },
+  { id: 'housewarming', name: 'Housewarming', line: 'Name plates, key holders, lamps and planters for a new home.', live: true, items: ['house', 'keys', 'shubh', 'ribbed', 'coasters', 'jali', 'spiralshade', 'tissue'] },
+  { id: 'office', name: 'Office gifts', line: 'Desk gear people keep using. Ask us about names and larger numbers.', live: true, items: ['organizer', 'headphone', 'phone', 'honeycomb', 'carousel', 'cable', 'hexcup', 'chargestand'] },
+];
 /** Ids the shop uses for its own addresses. */
 const RESERVED = new Set(['new', 'found']);
 
@@ -158,7 +167,65 @@ export function category(v: unknown): Category {
 
 export function settings(v: unknown): Settings {
   const o = obj(v, 'Settings');
-  return { notice: text(o.notice, 'Notice', 160, false), samplePrices: o.samplePrices === true };
+  return {
+    notice: text(o.notice, 'Notice', 160, false),
+    samplePrices: o.samplePrices === true,
+    business: business(o.business ?? {}),
+    delivery: o.delivery === undefined ? { fee: 79, freeFrom: 999, make: [2, 5], ship: [3, 7] } : delivery(o.delivery),
+    gift: o.gift === undefined ? { on: true, price: 99 } : gift(o.gift),
+    coupons: coupons(o.coupons ?? []),
+  };
+}
+export function business(v: unknown): Business {
+  const o = obj(v, 'Business details');
+  const email = text(o.email, 'Shop email', 254, false);
+  if (email && !/^[^\s@<>"',;]{1,64}@[^\s@<>"',;]+\.[^\s@<>"',;.]{2,}$/.test(email)) throw new Invalid('Shop email', 'That email address does not look right.');
+  const phone = text(o.phone, 'Shop phone', 24, false);
+  if (phone && !/^[+\d][\d\s()-]{8,}$/.test(phone)) throw new Invalid('Shop phone', 'Type the phone number with its country code, such as +91 and ten digits.');
+  let whatsapp = text(o.whatsapp, 'WhatsApp number', 24, false).replace(/\D/g, '');
+  if (whatsapp.length === 10) whatsapp = `91${whatsapp}`;
+  if (whatsapp && (whatsapp.length < 11 || whatsapp.length > 15)) throw new Invalid('WhatsApp number', 'Type the WhatsApp number with its country code, such as +91 and ten digits.');
+  return { name: text(o.name, 'Business name', 120, false), address: text(o.address, 'Business address', 400, false), email, phone, whatsapp, officer: text(o.officer, 'Complaints contact', 120, false) };
+}
+export function delivery(v: unknown): Delivery {
+  const o = obj(v, 'Delivery');
+  const days = (x: unknown, field: string): [number, number] => {
+    const [a, b] = list(x, field, 2);
+    const lo = num(a, field, 0, 120);
+    return [lo, num(b, field, Math.max(1, lo), 120)];
+  };
+  return {
+    fee: num(o.fee, 'Delivery charge', 0, 10_000),
+    freeFrom: num(o.freeFrom, 'Free delivery from', 0, LIMITS.price),
+    make: days(o.make, 'Days to print'),
+    ship: days(o.ship, 'Days with the courier'),
+  };
+}
+export function gift(v: unknown): Gift {
+  const o = obj(v, 'Gift wrap');
+  return { on: o.on === true, price: num(o.price, 'Gift wrap price', 0, 10_000) };
+}
+export function coupons(v: unknown): Coupon[] {
+  const l = list(v, 'Coupons', LIMITS.coupons).map((x): Coupon => {
+    const o = obj(x, 'Coupons');
+    const code = text(o.code, 'Coupon code', 20).toUpperCase();
+    if (!/^[A-Z0-9]{3,20}$/.test(code)) throw new Invalid('Coupon code', 'Coupon codes use 3 to 20 letters and numbers, with no spaces.');
+    const kind = o.kind === 'amount' ? 'amount' : 'percent';
+    const until = typeof o.until === 'string' && /^\d{4}-\d\d-\d\d$/.test(o.until) && !Number.isNaN(Date.parse(o.until)) ? o.until : '';
+    return { code, kind, value: num(o.value, `Discount for ${code}`, 1, kind === 'percent' ? 90 : 100_000), min: num(o.min ?? 0, `Smallest order for ${code}`, 0, LIMITS.price), until, on: o.on === true };
+  });
+  if (new Set(l.map((c) => c.code)).size !== l.length) throw new Invalid('Coupons', 'Two coupons have the same code.');
+  return l;
+}
+export function occasion(v: unknown): Occasion {
+  const o = obj(v, 'Gift page');
+  return {
+    id: id(o.id, 'Gift page address'),
+    name: text(o.name, 'Gift page name', 40),
+    line: text(o.line, 'Gift page text', 200, false),
+    live: o.live === true,
+    items: [...new Set(list(o.items, 'Gift page products', LIMITS.picks).map((x) => id(x, 'Gift page products')))],
+  };
 }
 
 export function catalog(v: unknown): Catalog {
@@ -168,6 +235,8 @@ export function catalog(v: unknown): Catalog {
   if (!cats.length) throw new Invalid('Categories', 'Keep at least one category.');
   if (new Set(cats.map((c) => c.id)).size !== cats.length) throw new Invalid('Categories', 'Two categories have the same id.');
   if (new Set(items.map((p) => p.id)).size !== items.length) throw new Invalid('Products', 'Two products have the same id.');
+  const occasions = list(o.occasions ?? OCCASIONS, 'Gift pages', LIMITS.occasions).map(occasion);
+  if (new Set(occasions.map((x) => x.id)).size !== occasions.length) throw new Invalid('Gift pages', 'Two gift pages have the same address.');
   const known = new Set(cats.map((c) => c.id));
   const lost = items.find((p) => !known.has(p.cat));
   if (lost) throw new Invalid('Category', `${lost.name} needs a category that exists.`);
@@ -177,6 +246,7 @@ export function catalog(v: unknown): Catalog {
     updatedAt: when(o.updatedAt),
     settings: settings(o.settings),
     cats,
+    occasions,
     items,
   };
 }

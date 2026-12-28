@@ -18,7 +18,8 @@ export const PUT = admin(async (req) => {
     const lost = c.cats.find((k) => !next.some((n) => n.id === k.id) && c.items.some((p) => p.cat === k.id));
     if (lost) throw new Invalid('Categories', `${lost.name} still has products. Move or delete them first.`);
     c.cats = next;
-    c.settings = settings as Settings;
+    const s = (settings ?? {}) as Partial<Settings>;
+    c.settings = { ...c.settings, notice: s.notice ?? '', samplePrices: s.samplePrices === true };
   });
   return json({ ok: true });
 });

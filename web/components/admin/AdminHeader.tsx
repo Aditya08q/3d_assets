@@ -4,6 +4,14 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { call } from './call';
 
+const LINKS = [
+  ['categories', 'Categories'],
+  ['gifts', 'Gift pages'],
+  ['reviews', 'Reviews'],
+  ['visitors', 'Visitors'],
+  ['details', 'Shop details'],
+] as const;
+
 export default function AdminHeader() {
   const path = usePathname();
   const here = (on: boolean): 'page' | undefined => (on ? 'page' : undefined);
@@ -23,9 +31,11 @@ export default function AdminHeader() {
         <Link href="/admin/orders" aria-current={here(path === '/admin/orders')}>
           Orders
         </Link>
-        <Link href="/admin/categories" aria-current={here(path === '/admin/categories')}>
-          Categories and notice
-        </Link>
+        {LINKS.map(([to, name]) => (
+          <Link key={to} href={`/admin/${to}`} aria-current={here(path === `/admin/${to}`)}>
+            {name}
+          </Link>
+        ))}
       </nav>
       <div className="tools">
         <a className="btn" href="/shop" target="_blank" rel="noopener">

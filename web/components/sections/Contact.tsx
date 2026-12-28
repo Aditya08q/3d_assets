@@ -1,5 +1,7 @@
 // Generated from the original single-file markup; edit freely.
-export default function Contact() {
+import type { Business } from '@/lib/shop/types';
+
+export default function Contact({ business: { email, phone, whatsapp } }: { business: Business }) {
   return (
     <section className="band contact" id="contact">
       {' '}
@@ -15,12 +17,19 @@ export default function Contact() {
           </p>{' '}
           <div className="reach">
             <span>{'Studio email'}</span>
-            <b>{'hello@yourdomain.com'}</b>
+            <b>{email || 'hello@yourdomain.com'}</b>
             <span style={{ marginTop: '10px' }}>{'Phone and WhatsApp'}</span>
-            <b>{'+91 55555 55555'}</b>
-            <span className="small" style={{ color: '#3b1309' }}>
-              {'Placeholder contact details.'}
-            </span>
+            <b>{phone || '+91 55555 55555'}</b>
+            {email && phone ? null : (
+              <span className="small" style={{ color: '#3b1309' }}>
+                {'Placeholder contact details.'}
+              </span>
+            )}
+            {whatsapp ? (
+              <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', marginTop: '10px' }}>
+                {'Chat on WhatsApp'}
+              </a>
+            ) : null}
           </div>{' '}
         </div>{' '}
         <form id="cform">
@@ -60,6 +69,7 @@ export default function Contact() {
             {'Project details'}
             <textarea id="cmsg" rows={4} maxLength={4000} defaultValue={''}></textarea>
           </label>{' '}
+          <p className="small" id="cfile" role="status" style={{ color: '#3b1309', marginBottom: '14px' }} hidden></p>{' '}
           <p className="small" style={{ color: '#3b1309', marginBottom: '14px' }}>
             {'We use these details only to answer you.'} <a href="/privacy" style={{ textDecoration: 'underline' }}>{'Privacy'}</a>
           </p>{' '}

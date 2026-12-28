@@ -24,7 +24,8 @@ test('only public pages are kept, whatever ad tags follow the address', () => {
   assert.equal(keyOf('GET', '/?utm_source=x', {}), '/');
   assert.equal(keyOf('GET', '/shop?q=lamp&utm_source=x&cat=lamps', {}), '/shop?cat=lamps&q=lamp');
   assert.equal(keyOf('GET', '/shop/ruffle?a=1', {}), '/shop/ruffle');
-  for (const u of ['/admin', '/admin/orders', '/api/health', '/pay/x', '/shop/a/b', '//evil', '/media/x']) assert.equal(keyOf('GET', u, {}), null, u);
+  for (const u of ['/admin', '/admin/orders', '/api/health', '/pay/x', '/shop/a/b', '//evil', '/media/x', '/order/x', '/gifts/a/b', '/shippin']) assert.equal(keyOf('GET', u, {}), null, u);
+  for (const u of ['/shipping', '/refunds', '/terms', '/contact', '/track', '/gifts/diwali']) assert.equal(keyOf('GET', u, {}), u);
   assert.equal(keyOf('POST', '/', {}), null);
   assert.equal(keyOf('GET', '/shop', { rsc: '1' }), null);
 });

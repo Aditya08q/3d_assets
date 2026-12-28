@@ -3,7 +3,13 @@
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes, randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { PGlite } from '@electric-sql/pglite';
+import { migrate } from '../lib/server/db.ts';
 import { hashPassword } from '../lib/shop/server/password.ts';
+import { sums } from '../lib/shop/total.ts';
 import { serve } from './serve.mjs';
 
 const password = randomBytes(12).toString('hex');
@@ -15,11 +21,11 @@ let visitor = 1;
 const same = { 'Sec-Fetch-Site': 'same-origin', 'Content-Type': 'application/json' };
 const send = (method, path, body, headers = {}) =>
   fetch(base + path, { method, redirect: 'manual', headers: { ...same, Origin: base, Cookie: cookie, 'X-Forwarded-For': `10.0.0.${visitor}`, ...headers }, body: body && JSON.stringify(body) });
-const person = { name: 'Asha <b>Test</b>', phone: '+91 55555 55555', address: '1 Test Street\n110001', message: 'Ring twice' };
+const person = { name: 'Asha <b>Test</b>', phone: '+91 55555 55555', address: '1 Test Street', pin: '110001', message: 'Ring twice' };
 const enquiry = (change = {}) => ({ kind: 'enquiry', attempt: randomUUID(), name: 'Test Person', email: 'user@example.com', service: 'AI Agents', timeline: 'This month', message: 'Hello', ...change });
 const cart = async (change = {}) => {
-  const { items } = await (await fetch(`${base}/api/shop/products?ids=ribbed`)).json();
-  return { kind: 'order', attempt: randomUUID(), ...person, lines: [{ id: 'ribbed', way: 0, size: 1, qty: 2, text: [] }], total: items[0].price * 2, ...change };
+  const { items, rules } = await (await fetch(`${base}/api/shop/products?ids=ribbed`)).json();
+  return { kind: 'order', attempt: randomUUID(), ...person, lines: [{ id: 'ribbed', way: 0, size: 1, qty: 2, text: [] }], total: sums(items[0].price * 2, rules).total, ...change };
 };
 const orders = async (q = '') => (await send('GET', `/admin/orders${q}`)).text();
 
@@ -95,4 +101,29 @@ test('the owner sees orders, changes their status and deletes them', async () =>
 test('alerts name the order and never the customer', () => {
   assert.match(log(), /Test email, not sent[\s\S]*Order MK-/);
   assert.doesNotMatch(log(), /Asha|55555|Test Street|user@example/);
+});
+
+test('old enquiries are deleted when the server starts, with no order or email needed', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'mark-old-'));
+  const lite = await PGlite.create(dir);
+  await migrate(async (text, values) => (await lite.query(text, values)).rows, (text) => lite.exec(text));
+  const add = (ref, kind, age) =>
+    lite.query(`insert into mark.orders (ref, attempt, kind, test, payment, name, email, service, total, created_at) values ($1, $2, $3, true, $4, 'Test Person', 'user@example.com', 'AI Agents', $5, now() - $6::interval)`, [ref, randomUUID(), kind, kind === 'order' ? 'test_waiting' : 'none', kind === 'order' ? 100 : 0, age]);
+  await add('MK-OLDASKS', 'enquiry', '13 months');
+  await add('MK-NEWASKS', 'enquiry', '11 months');
+  await add('MK-OLDBUYS', 'order', '13 months');
+  await lite.close();
+  const s = await serve({ DATABASE_URL: '', MARK_TEST_DB: dir, ADMIN_PASSWORD_HASH: await hashPassword(password), ADMIN_SESSION_SECRET: randomBytes(32).toString('hex') });
+  try {
+    const signIn = await fetch(`${s.base}/api/admin/session`, { method: 'POST', headers: same, body: JSON.stringify({ password }) });
+    const Cookie = signIn.headers.get('set-cookie').split(';')[0];
+    const see = async (ref) => (await (await fetch(`${s.base}/admin/orders?q=MK-`, { headers: { Cookie } })).text()).includes(ref);
+    for (let i = 0; i < 40 && (await see('MK-OLDASKS')); i++) await new Promise((r) => setTimeout(r, 250));
+    assert.equal(await see('MK-OLDASKS'), false);
+    assert.equal(await see('MK-NEWASKS'), true, 'newer enquiries stay');
+    assert.equal(await see('MK-OLDBUYS'), true, 'orders stay until the owner deletes them');
+  } finally {
+    await s.stop();
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

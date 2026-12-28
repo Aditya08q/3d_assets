@@ -1,7 +1,7 @@
 // Sends an order or enquiry from the browser. Pressing Send twice, or trying again
 // after a lost connection, never makes two orders: the same details keep the same
 // attempt number, and the server saves each number once.
-export type Sent = { ref: string; pay?: string };
+export type Sent = { ref: string; /** The customer's own order page. */ track?: string; pay?: string };
 export class NotSent extends Error {
   field?: string;
 }
@@ -30,7 +30,7 @@ export async function send(details: Record<string, unknown>): Promise<Sent> {
   const data = (await r.json().catch(() => ({}))) as Partial<Sent> & { error?: string; field?: string };
   if (r.ok && data.ref) {
     last = { details: '', attempt: '' };
-    return { ref: data.ref, pay: data.pay };
+    return { ref: data.ref, track: data.track, pay: data.pay };
   }
   const e = new NotSent(data.error ?? 'The site is busy. Wait a few seconds and send it again.');
   e.field = data.field;

@@ -59,6 +59,87 @@ export const STEPS: readonly string[] = [
   alter table mark.orders enable row level security;
   alter table mark.limits enable row level security;
   `,
+  `
+  -- Photos and 3D files customers send. A file belongs to nobody until an order takes it.
+  create table mark.files (
+    id uuid primary key default gen_random_uuid(),
+    order_id uuid references mark.orders (id) on delete cascade,
+    name text not null,
+    type text not null check (type in ('jpg', 'png', 'webp', 'stl', 'obj')),
+    size integer not null check (size > 0),
+    data bytea not null,
+    created_at timestamptz not null default now()
+  );
+  create index files_order on mark.files (order_id);
+  create index files_loose on mark.files (created_at) where order_id is null;
+
+  alter table mark.orders
+    add column token uuid not null unique default gen_random_uuid(),
+    add column pin text not null default '',
+    add column delivery integer not null default 0 check (delivery >= 0),
+    add column discount integer not null default 0 check (discount >= 0),
+    add column coupon text not null default '',
+    add column wrap integer not null default 0 check (wrap >= 0),
+    add column gifted boolean not null default false,
+    add column gift_note text not null default '',
+    add column courier text not null default '',
+    add column tracking text not null default '',
+    add column tracking_url text not null default '',
+    add column pay_id text not null default '',
+    add column pay_url text not null default '',
+    add column pay_tries integer not null default 0,
+    add column pay_at timestamptz,
+    add column finished_at timestamptz;
+  alter table mark.orders drop constraint orders_status_check;
+  alter table mark.orders add constraint orders_status_check check (status in ('new', 'doing', 'sent', 'done', 'cancelled'));
+  alter table mark.orders drop constraint orders_payment_check;
+  alter table mark.orders add constraint orders_payment_check check (payment in ('none', 'waiting', 'paid', 'test_waiting', 'test_paid', 'test_failed'));
+  -- A pretend payment only on a test order, a real one never on a test order.
+  alter table mark.orders drop constraint pretend_payments_are_tests;
+  alter table mark.orders add constraint pretend_payments_are_tests check (payment = 'none' or test = (payment like 'test%'));
+  create unique index orders_pay on mark.orders (pay_id) where pay_id <> '';
+  update mark.orders set finished_at = updated_at where status in ('done', 'cancelled');
+
+  -- Emails to customers: one of each kind per order.
+  create table mark.mails (
+    order_id uuid not null references mark.orders (id) on delete cascade,
+    kind text not null check (kind in ('placed', 'paid', 'sent', 'cancelled')),
+    state text not null default 'waiting' check (state in ('waiting', 'sent', 'test')),
+    tries integer not null default 0,
+    at timestamptz,
+    created_at timestamptz not null default now(),
+    primary key (order_id, kind)
+  );
+  create index mails_waiting on mark.mails (created_at) where state = 'waiting';
+
+  create table mark.reviews (
+    id uuid primary key default gen_random_uuid(),
+    order_id uuid references mark.orders (id) on delete set null,
+    product text not null,
+    test boolean not null,
+    stars integer not null check (stars between 1 and 5),
+    name text not null,
+    body text not null default '',
+    state text not null default 'waiting' check (state in ('waiting', 'shown', 'hidden')),
+    created_at timestamptz not null default now(),
+    unique (order_id, product)
+  );
+  create index reviews_product on mark.reviews (product, created_at desc) where state = 'shown';
+
+  -- Visitor numbers: a count per day and thing, and nothing about any one person.
+  create table mark.visits (
+    day date not null,
+    kind text not null,
+    name text not null,
+    n integer not null,
+    primary key (day, kind, name)
+  );
+
+  alter table mark.files enable row level security;
+  alter table mark.mails enable row level security;
+  alter table mark.reviews enable row level security;
+  alter table mark.visits enable row level security;
+  `,
 ];
 
 export const START = `

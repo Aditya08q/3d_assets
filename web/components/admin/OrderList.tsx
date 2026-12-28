@@ -5,16 +5,29 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import Icon from '@/components/shop/Icon';
+import type { FileInfo } from '@/lib/orders/files';
+import type { MailKind } from '@/lib/orders/mails';
 import { STATUSES, type Status } from '@/lib/orders/schema';
 import type { Saved } from '@/lib/orders/store';
 import { inr } from '@/lib/shop/price';
 import { call, message } from './call';
 import Confirm from './Confirm';
 
-export type Row = Omit<Saved, 'created_at'> & { at: string };
-type Props = { rows: Row[]; counts: Record<string, number>; status: Status | ''; q: string; page: number; pages: number; alertsOff: boolean };
+export type Mail = { kind: MailKind; state: 'waiting' | 'sent' | 'test'; subject: string; text: string };
+export type Row = Omit<Saved, 'created_at'> & { at: string; files: FileInfo[]; mails: Mail[] };
+type Props = { rows: Row[]; counts: Record<string, number>; status: Status | ''; q: string; page: number; pages: number; alertsOff: boolean; payNote?: string };
 
-const PAID: Record<Row['payment'], string> = { none: 'Not paid online', test_waiting: 'Test payment not finished', test_paid: 'Test payment only, no money received', test_failed: 'Test payment failed' };
+const PAID: Record<Row['payment'], string> = {
+  none: 'Not paid online',
+  waiting: 'Not paid yet',
+  paid: 'Paid online',
+  test_waiting: 'Test payment not finished',
+  test_paid: 'Test payment only, no money received',
+  test_failed: 'Test payment failed',
+};
+const MAIL: Record<MailKind, string> = { placed: 'Order received', paid: 'Payment received', sent: 'On its way', cancelled: 'Cancelled' };
+const MAIL_STATE = { waiting: 'waiting to be sent', sent: 'sent', test: 'test, not sent' } as const;
+const size = (n: number): string => (n < 1e6 ? `${Math.ceil(n / 1000)} KB` : `${(n / 1e6).toFixed(1)} MB`);
 
 function Note({ row, save }: { row: Row; save: (note: string) => void }) {
   const [v, setV] = useState(row.note);
@@ -26,7 +39,40 @@ function Note({ row, save }: { row: Row; save: (note: string) => void }) {
   );
 }
 
-export default function OrderList({ rows, counts, status, q, page, pages, alertsOff }: Props) {
+type Parcel = { status?: Status; courier: string; tracking: string; tracking_url: string };
+/** What the customer sees on their order page, and in the email about their parcel. */
+function Parcel({ row, busy, save }: { row: Row; busy: boolean; save: (p: Parcel) => void }) {
+  const gone = row.status === 'sent' || row.status === 'done';
+  return (
+    <form
+      className="parcel"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const f = new FormData(e.currentTarget);
+        const get = (k: string): string => String(f.get(k) ?? '');
+        save({ courier: get('courier'), tracking: get('tracking'), tracking_url: get('tracking_url'), ...(gone ? {} : { status: 'sent' }) });
+      }}
+    >
+      <label>
+        Courier
+        <input name="courier" defaultValue={row.courier} maxLength={60} />
+      </label>
+      <label>
+        Tracking number
+        <input name="tracking" defaultValue={row.tracking} maxLength={60} />
+      </label>
+      <label>
+        Tracking link (optional)
+        <input name="tracking_url" type="url" defaultValue={row.tracking_url} maxLength={400} placeholder="https://" />
+      </label>
+      <button type="submit" className="btn" disabled={busy}>
+        {gone ? 'Save parcel details' : 'Mark as sent'}
+      </button>
+    </form>
+  );
+}
+
+export default function OrderList({ rows, counts, status, q, page, pages, alertsOff, payNote }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<{ text: string; bad?: boolean }>({ text: '' });
@@ -62,6 +108,7 @@ export default function OrderList({ rows, counts, status, q, page, pages, alerts
         </div>
       </div>
       {alertsOff ? <p className="notice warn">Email alerts are not set up, so check this page for new orders. Setup is in docs/backend.md.</p> : null}
+      {payNote ? <p className="notice warn">{payNote}</p> : null}
       <div className="abar2">
         <form className="find" action="/admin/orders" role="search">
           <Icon name="search" />
@@ -115,7 +162,7 @@ export default function OrderList({ rows, counts, status, q, page, pages, alerts
                 {r.address ? (
                   <div>
                     <dt>Deliver to</dt>
-                    <dd className="pre">{r.address}</dd>
+                    <dd className="pre">{r.pin ? `${r.address}\nPIN ${r.pin}` : r.address}</dd>
                   </div>
                 ) : null}
                 {r.timeline ? (
@@ -140,6 +187,29 @@ export default function OrderList({ rows, counts, status, q, page, pages, alerts
                     </dd>
                   </div>
                 ) : null}
+                {r.files.length ? (
+                  <div>
+                    <dt>Files</dt>
+                    <dd>
+                      <ul>
+                        {r.files.map((f) => (
+                          <li key={f.id}>
+                            <a href={`/api/admin/files/${f.id}`} download={f.name}>
+                              {f.name}
+                            </a>
+                            {`, ${size(f.size)}`}
+                          </li>
+                        ))}
+                      </ul>
+                    </dd>
+                  </div>
+                ) : null}
+                {r.gifted ? (
+                  <div>
+                    <dt>Gift wrap</dt>
+                    <dd className="pre">{r.gift_note ? `Yes. Card: ${r.gift_note}` : 'Yes, no card message'}</dd>
+                  </div>
+                ) : null}
                 {r.message ? (
                   <div>
                     <dt>Message</dt>
@@ -149,7 +219,38 @@ export default function OrderList({ rows, counts, status, q, page, pages, alerts
                 {r.kind === 'order' ? (
                   <div>
                     <dt>Payment</dt>
-                    <dd>{PAID[r.payment]}</dd>
+                    <dd>
+                      {PAID[r.payment]}
+                      {r.payment === 'paid' && r.status === 'cancelled' ? '. Refund it in your Razorpay dashboard.' : ''}
+                      <br />
+                      {[
+                        `Products ${inr(r.lines.reduce((n, l) => n + l.each * l.qty, 0))}`,
+                        r.discount && `coupon ${r.coupon} −${inr(r.discount)}`,
+                        r.wrap && `gift wrap ${inr(r.wrap)}`,
+                        `delivery ${inr(r.delivery)}`,
+                        `total ${inr(r.total)}`,
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
+                    </dd>
+                  </div>
+                ) : null}
+                {r.kind === 'order' ? (
+                  <div>
+                    <dt>Customer sees</dt>
+                    <dd>
+                      <a href={`/order/${r.token}`} target="_blank" rel="noopener noreferrer">
+                        Their order page
+                      </a>
+                      {r.mails.map((m) => (
+                        <details key={m.kind} className="mail">
+                          <summary>{`Email: ${MAIL[m.kind]} (${MAIL_STATE[m.state]})`}</summary>
+                          <b>{m.subject}</b>
+                          <p className="pre">{m.text}</p>
+                        </details>
+                      ))}
+                      {r.email ? null : <p>No email address, so they get no order emails.</p>}
+                    </dd>
                   </div>
                 ) : null}
               </dl>
@@ -171,6 +272,14 @@ export default function OrderList({ rows, counts, status, q, page, pages, alerts
                     ))}
                   </select>
                 </label>
+                {r.kind === 'order' && r.status !== 'cancelled' ? (
+                  <Parcel
+                    key={`${r.status}${r.courier}${r.tracking}${r.tracking_url}`}
+                    row={r}
+                    busy={busy}
+                    save={(p) => void run(() => call('PATCH', `orders/${r.id}`, p), p.status ? `${r.ref} marked as sent` : 'Parcel details saved')}
+                  />
+                ) : null}
                 <Note key={r.note} row={r} save={(text) => void run(() => call('PATCH', `orders/${r.id}`, { note: text }), 'Note saved')} />
                 <button type="button" className="link" disabled={busy} onClick={() => setDoomed(r)}>
                   Delete for good
