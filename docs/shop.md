@@ -26,7 +26,7 @@ Lost the password? Run step 1 again. A new hash also signs out every open sessio
 
 ## 2. Where the catalog is kept
 
-In the database ([`backend.md`](backend.md)). `lib/shop/seed.json` ships with the code (62 products) and shows until the first save in the admin panel; later edits to the seed no longer show. Each save is a new row, and the last 30 are kept for "Undo last change". Uploaded pictures and models are rows too, named by a hash of their contents. Without a database the shop works but the panel cannot save, and says so.
+In the database ([`backend.md`](backend.md)). `lib/shop/seed.json` ships with the code (98 products, 3 of them hidden) and shows until the first save in the admin panel; later edits to the seed no longer show. Each save is a new row, and the last 30 are kept for "Undo last change". Uploaded pictures and models are rows too, named by a hash of their contents. Without a database the shop works but the panel cannot save, and says so.
 
 **Size.** The browser gets 24 products at a time, and search, sorting and paging run on the server. The limit is 5,000 products (`LIMITS` in `lib/shop/schema.ts`).
 
