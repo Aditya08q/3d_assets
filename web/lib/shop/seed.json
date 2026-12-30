@@ -3758,6 +3758,1244 @@
    ],
    "updatedAt": "2026-12-27T00:00:00.000Z",
    "addedAt": "2026-12-27T00:00:00.000Z"
+  },
+  {
+   "id": "heartjar",
+   "cat": "gifts",
+   "name": "Heart canister",
+   "line": "A round box with cut-out hearts and a lid",
+   "price": 699,
+   "live": true,
+   "featured": false,
+   "bg": "#a83f4d",
+   "photo": "/shop-assets/img/heartjar.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/heartjar.json"
+   },
+   "ways": [
+    {
+     "name": "Blush & ivory",
+     "c": [
+      "#e8b0a4",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Coral & ivory",
+     "c": [
+      "#e4572e",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Wine & blush",
+     "c": [
+      "#7a1f35",
+      "#e8b0a4"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Two rings of hearts run around the side, so a little of what is inside shows through. The lid lifts off by the small grip on top.",
+   "care": "Not food-grade, and the hearts are open. Wrapped sweets, hair ties or small gifts only.",
+   "view": [
+    -18,
+    18
+   ],
+   "dims": "14 cm across, 11 cm tall",
+   "credit": {
+    "title": "Heart Leaf Compartment Lift-Off Canister",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/heartleaf-lift-canister",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "bamboojar",
+   "cat": "home",
+   "name": "Bamboo canister",
+   "line": "A round box with slotted bamboo marks",
+   "price": 699,
+   "live": true,
+   "featured": false,
+   "bg": "#c9a25a",
+   "photo": "/shop-assets/img/bamboojar.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/bamboojar.json"
+   },
+   "ways": [
+    {
+     "name": "Sage & ivory",
+     "c": [
+      "#8f9f80",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Forest & gold",
+     "c": [
+      "#23403a",
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Ink & ivory",
+     "c": [
+      "#232426",
+      "#f1ece2"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Short slots like the rings on bamboo let air through. Good for cotton pads, tea bags or clips.",
+   "care": "Not food-grade, and the slots are open. Keep loose food out of it.",
+   "view": [
+    -12,
+    18
+   ],
+   "dims": "14 cm across, 11 cm tall",
+   "credit": {
+    "title": "Bamboo Node Compartment Lift-Off Canister",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/bamboonode-lift-canister",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "waistjar",
+   "cat": "home",
+   "name": "Hourglass jar",
+   "line": "A narrow-waisted pot with a flat lid",
+   "price": 599,
+   "live": true,
+   "featured": false,
+   "bg": "#e2a77c",
+   "photo": "/shop-assets/img/waistjar.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/waistjar.json"
+   },
+   "ways": [
+    {
+     "name": "Teal & ivory",
+     "c": [
+      "#2f7f86",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Terracotta & ivory",
+     "c": [
+      "#b7472a",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Navy & gold",
+     "c": [
+      "#1f2f4d",
+      "#d8a64e"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "The waist gives your hand something to hold. The lid drops in and lifts off.",
+   "care": "Not food-grade. Wrapped sweets only.",
+   "view": [
+    -20,
+    19
+   ],
+   "dims": "12 cm across, 9.4 cm tall",
+   "credit": {
+    "title": "Hourglass Waist Lift-Off Jar",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/hourglass-waist-lift-jar",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "leaftray",
+   "cat": "home",
+   "name": "Leaf tray",
+   "line": "A leaf with veins that divide it",
+   "price": 449,
+   "live": true,
+   "featured": false,
+   "bg": "#e6d3b1",
+   "photo": "/shop-assets/img/leaftray.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/leaftray.json"
+   },
+   "ways": [
+    {
+     "name": "Sage",
+     "c": [
+      "#8f9f80"
+     ]
+    },
+    {
+     "name": "Forest",
+     "c": [
+      "#23403a"
+     ]
+    },
+    {
+     "name": "Mustard",
+     "c": [
+      "#e0a32e"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "The veins of the leaf are the dividers. One long channel and short pockets on both sides.",
+   "care": "If you serve food in it, use a liner. Printed surfaces are hard to clean fully.",
+   "view": [
+    -16,
+    44
+   ],
+   "dims": "21 × 13.5 × 3.2 cm",
+   "credit": {
+    "title": "Leaf Vein Long & Short Item Box",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/leaf-vein-tray",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "cloudtray",
+   "cat": "home",
+   "name": "Cloud tray",
+   "line": "A cloud with five pockets",
+   "price": 499,
+   "live": true,
+   "featured": false,
+   "bg": "#e7a392",
+   "photo": "/shop-assets/img/cloudtray.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/cloudtray.json"
+   },
+   "ways": [
+    {
+     "name": "Sky",
+     "c": [
+      "#8fb3d1"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Blush",
+     "c": [
+      "#e8b0a4"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "One big pocket in the middle and small ones at the sides, for hair clips, crayons or baby things.",
+   "care": "Wipe with a damp cloth.",
+   "view": [
+    -14,
+    42
+   ],
+   "dims": "20 × 12.5 × 4.5 cm",
+   "credit": {
+    "title": "Cloud Main & Side Compartment Box",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/cloud-side-pocket-box",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "mushtray",
+   "cat": "home",
+   "name": "Mushroom tray",
+   "line": "A cap and a stem full of pockets",
+   "price": 449,
+   "live": true,
+   "featured": false,
+   "bg": "#8fae9a",
+   "photo": "/shop-assets/img/mushtray.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/mushtray.json"
+   },
+   "ways": [
+    {
+     "name": "Coral",
+     "c": [
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Mustard",
+     "c": [
+      "#e0a32e"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Two wide pockets in the cap and four small ones in the stem.",
+   "care": "Wipe with a damp cloth.",
+   "view": [
+    -12,
+    46
+   ],
+   "dims": "18 × 14 × 4 cm",
+   "credit": {
+    "title": "Mushroom Cap & Stem Compartment Tray",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/mushroom-canopy-tray",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "weavetissue",
+   "cat": "home",
+   "name": "Woven tissue box",
+   "line": "A raised basket weave and a lift-off top",
+   "price": 899,
+   "live": true,
+   "featured": false,
+   "bg": "#d9c7a6",
+   "photo": "/shop-assets/img/weavetissue.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/weavetissue.json"
+   },
+   "ways": [
+    {
+     "name": "Terracotta & ivory",
+     "c": [
+      "#b7472a",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Navy & ivory",
+     "c": [
+      "#1f2f4d",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Sage & ivory",
+     "c": [
+      "#8f9f80",
+      "#f1ece2"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Put the tissues in from the top. The weave is part of the print, so it cannot peel.",
+   "care": "Inside is about 21 × 12 cm. Measure your tissue pack before you order.",
+   "view": [
+    -28,
+    26
+   ],
+   "dims": "22 × 13 × 10 cm",
+   "credit": {
+    "title": "Interwoven Pattern Tissue Box",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/woven-tissue-case",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "teatower",
+   "cat": "home",
+   "name": "Tea bag dispenser",
+   "line": "Three stacks, pull one from the bottom",
+   "price": 899,
+   "live": true,
+   "featured": false,
+   "bg": "#d8b98a",
+   "photo": "/shop-assets/img/teatower.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/teatower.json"
+   },
+   "ways": [
+    {
+     "name": "Forest & gold",
+     "c": [
+      "#23403a",
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Ivory & oak",
+     "c": [
+      "#f1ece2",
+      "#b98a5c"
+     ]
+    },
+    {
+     "name": "Ink & coral",
+     "c": [
+      "#232426",
+      "#e4572e"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Fill it from the top and pull a tea bag out at the front. The slots show how many are left.",
+   "care": "For tea bags in their own wrappers.",
+   "view": [
+    -26,
+    16
+   ],
+   "dims": "20 × 9 × 16 cm",
+   "credit": {
+    "title": "Side-Pull Tea Bag Box",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/tea-sachet-tower",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "sinkcaddy",
+   "cat": "home",
+   "name": "Draining sink caddy",
+   "line": "A basket that drains into the sink",
+   "price": 749,
+   "live": true,
+   "featured": false,
+   "bg": "#6fa3a0",
+   "photo": "/shop-assets/img/sinkcaddy.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/sinkcaddy.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory & teal",
+     "c": [
+      "#f1ece2",
+      "#2f7f86"
+     ]
+    },
+    {
+     "name": "Sky & navy",
+     "c": [
+      "#8fb3d1",
+      "#1f2f4d"
+     ]
+    },
+    {
+     "name": "Sage & ivory",
+     "c": [
+      "#8f9f80",
+      "#f1ece2"
+     ]
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "Brush on one side, sponge on the other. Water runs down the sloped base and out of the spout. The basket lifts out for washing.",
+   "care": "Rinse it every week. Not for the dishwasher.",
+   "view": [
+    -34,
+    26
+   ],
+   "dims": "15 cm across, 17 cm with the spout, 8.5 cm tall",
+   "credit": {
+    "title": "Round Lift-Out Draining Caddy with Spout",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/round-spout-lift-drain-caddy",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "soaptray",
+   "cat": "home",
+   "name": "Slotted soap dish",
+   "line": "A lift-out plate over a drip tray",
+   "price": 349,
+   "live": true,
+   "featured": false,
+   "bg": "#e9c9b6",
+   "photo": "/shop-assets/img/soaptray.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/soaptray.json"
+   },
+   "ways": [
+    {
+     "name": "Terracotta & ivory",
+     "c": [
+      "#b7472a",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Teal & ivory",
+     "c": [
+      "#2f7f86",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Ink & sage",
+     "c": [
+      "#232426",
+      "#8f9f80"
+     ]
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "Water drips through the slots, so the soap dries between uses. Lift the plate by the two finger gaps.",
+   "care": "Empty the tray every few days. Not for the dishwasher.",
+   "view": [
+    -24,
+    36
+   ],
+   "dims": "15 × 10 × 2.4 cm",
+   "credit": {
+    "title": "Staggered Capsule Draining Soap Dish",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/staggered-pill-soap-tray",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "headtray",
+   "cat": "desk",
+   "name": "Headphone stand with tray",
+   "line": "Headphones above, small things below",
+   "price": 899,
+   "live": true,
+   "featured": false,
+   "bg": "#d98a5b",
+   "photo": "/shop-assets/img/headtray.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/headtray.json"
+   },
+   "ways": [
+    {
+     "name": "Navy",
+     "c": [
+      "#1f2f4d"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "The headband rests on the flat bar. Earbuds, cables and keys go in the tray.",
+   "care": "Headphones are not included.",
+   "view": [
+    -28,
+    16
+   ],
+   "dims": "18 × 13 × 21 cm",
+   "credit": {
+    "title": "Gantry Headphone Accessory Tray",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/headphone-gantry-tray",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "dicecup",
+   "cat": "toys",
+   "name": "Dice shaker cup",
+   "line": "A cup with a sliding lid and a lock",
+   "price": 549,
+   "live": true,
+   "featured": false,
+   "bg": "#d9b9a0",
+   "photo": "/shop-assets/img/dicecup.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/dicecup.json"
+   },
+   "ways": [
+    {
+     "name": "Violet & mustard",
+     "c": [
+      "#5b3f86",
+      "#e0a32e",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Terracotta & navy",
+     "c": [
+      "#b7472a",
+      "#1f2f4d",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Sage & ivory",
+     "c": [
+      "#8f9f80",
+      "#f1ece2",
+      "#232426"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Turn the small bar to lock the lid and shake. Turn it back, slide the lid off and pour.",
+   "care": "We fit the bolt and nut. Hold the lid while you shake. Small parts, not for children under 3. Dice are not included.",
+   "view": [
+    -28,
+    32
+   ],
+   "dims": "9.5 × 10 × 8.5 cm",
+   "credit": {
+    "title": "Sliding Stop Lid Dice Shaker Cup",
+    "by": "boxesmodel",
+    "url": "https://boxesmodel.com/models/turn-bar-dice-cup",
+    "home": "https://github.com/colorsung/boxesmodel-3d-printable-models",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "cuptree",
+   "cat": "home",
+   "name": "Espresso cup tree",
+   "line": "Six cups on curved arms, saucers below",
+   "price": 1299,
+   "live": true,
+   "featured": false,
+   "bg": "#c86b4a",
+   "photo": "/shop-assets/img/cuptree.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/cuptree.json"
+   },
+   "ways": [
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Forest",
+     "c": [
+      "#23403a"
+     ]
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "Six small cups hang by their handles around a tray for their saucers. Low enough for most kitchen shelves.",
+   "care": "Made for espresso cups about 7.5 cm across and saucers up to 12.6 cm. Load it evenly. We fit the screws. Cups and saucers are not included.",
+   "view": [
+    24,
+    24
+   ],
+   "dims": "20 × 22 cm, 17 cm tall",
+   "credit": {
+    "title": "Espresso cup tree for 6 cups and saucers",
+    "by": "Lanka With",
+    "url": "https://github.com/LankaWithanage/3d-prints/tree/main/models/espresso-cup-tree",
+    "home": "https://github.com/LankaWithanage/3d-prints",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "platerack",
+   "cat": "home",
+   "name": "Plate rack",
+   "line": "Seven slots to dry or store plates",
+   "price": 649,
+   "live": true,
+   "featured": false,
+   "bg": "#3f6f77",
+   "photo": "/shop-assets/img/platerack.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/platerack.json"
+   },
+   "ways": [
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Teal",
+     "c": [
+      "#2f7f86"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "Plates stand apart so they dry on both sides. It also keeps a stack tidy inside a cupboard.",
+   "care": "For everyday plates, not heavy stoneware. Not for the dishwasher. Plates are not included.",
+   "view": [
+    -32,
+    22
+   ],
+   "dims": "18.6 × 11 × 9 cm",
+   "credit": {
+    "title": "Dish rack for 7 plates",
+    "by": "Lanka With",
+    "url": "https://github.com/LankaWithanage/3d-prints/tree/main/models/dish-rack-7-plates",
+    "home": "https://github.com/LankaWithanage/3d-prints",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "potring",
+   "cat": "green",
+   "name": "Hanging pot ring",
+   "line": "Turns a pot into a hanging planter",
+   "price": 399,
+   "live": false,
+   "featured": false,
+   "bg": "#d7b48a",
+   "photo": "/shop-assets/img/potring.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/potring.json"
+   },
+   "ways": [
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Terracotta",
+     "c": [
+      "#b7472a"
+     ]
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "The pot sits in the ring and four cords tie into the notches.",
+   "care": "For one light pot with a rim wider than the ring. Cord and pot are not included. Do not hang it above a bed, a seat or a walkway.",
+   "view": [
+    -10,
+    22
+   ],
+   "dims": "19.6 cm across",
+   "credit": {
+    "title": "Hanging plant pot ring",
+    "by": "Lanka With",
+    "url": "https://github.com/LankaWithanage/3d-prints/tree/main/models/pot-hanger-ring",
+    "home": "https://github.com/LankaWithanage/3d-prints",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "remotebox",
+   "cat": "home",
+   "name": "Honeycomb remote box",
+   "line": "Six slots for every remote in the house",
+   "price": 649,
+   "live": true,
+   "featured": false,
+   "bg": "#e6c48e",
+   "photo": "/shop-assets/img/remotebox.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/remotebox.json"
+   },
+   "ways": [
+    {
+     "name": "Teal",
+     "c": [
+      "#2f7f86"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "TV, AC, set-top box, fan: one slot each, with honeycomb sides.",
+   "care": "Remotes are not included.",
+   "view": [
+    -26,
+    30
+   ],
+   "dims": "17.8 × 6.9 × 5.8 cm",
+   "credit": {
+    "title": "Remote box, 6 slots",
+    "by": "Lanka With",
+    "url": "https://github.com/LankaWithanage/3d-prints/tree/main/models/six-slot-remote-box",
+    "home": "https://github.com/LankaWithanage/3d-prints",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "keymail",
+   "cat": "home",
+   "name": "Key and letter holder",
+   "line": "Letters on top, three key pegs below",
+   "price": 499,
+   "live": true,
+   "featured": false,
+   "bg": "#d9ab8c",
+   "photo": "/shop-assets/img/keymail.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/keymail.json"
+   },
+   "ways": [
+    {
+     "name": "Teal",
+     "c": [
+      "#2f7f86"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426"
+     ]
+    },
+    {
+     "name": "Ivory",
+     "c": [
+      "#f1ece2"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Hang it by the door. Post goes in the pocket and keys go on the pegs.",
+   "care": "Needs two screws and wall plugs, not included. For keys and paper, not bags.",
+   "view": [
+    -24,
+    12
+   ],
+   "dims": "11 × 4.2 × 9.5 cm",
+   "credit": {
+    "title": "Desk setup pack: key and mail organizer",
+    "by": "Zoheb Alvi",
+    "url": "https://github.com/zohebzma2-cmyk/zohebalvi-open-source/tree/main/3d-print-designs/desk-setup-pack",
+    "home": "https://zohebalvi.com",
+    "licence": "CC BY 4.0",
+    "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "stackshelf",
+   "cat": "desk",
+   "name": "Two-level mini shelf",
+   "line": "A second level for a crowded shelf",
+   "price": 699,
+   "live": true,
+   "featured": false,
+   "bg": "#50675a",
+   "photo": "/shop-assets/img/stackshelf.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/stackshelf.json"
+   },
+   "ways": [
+    {
+     "name": "Oak & ink",
+     "c": [
+      "#b98a5c",
+      "#232426"
+     ]
+    },
+    {
+     "name": "Ivory & coral",
+     "c": [
+      "#f1ece2",
+      "#e4572e"
+     ]
+    },
+    {
+     "name": "Ink",
+     "c": [
+      "#232426",
+      "#232426"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Two honeycomb plates and four posts push together without screws. Use it for spices, paints or small plants.",
+   "care": "For light things. Put the heavier ones on the lower level.",
+   "view": [
+    -30,
+    20
+   ],
+   "dims": "16 × 11 × 10.7 cm",
+   "credit": {
+    "title": "Stackable shelf",
+    "by": "Daniel Underwood",
+    "url": "https://github.com/danielunderwood/3d-models/tree/master/stackable-shelf",
+    "licence": "CC0, public domain",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "note": ""
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "leafcoaster",
+   "cat": "home",
+   "name": "Monstera coasters, set of 4",
+   "line": "Four leaves for four glasses",
+   "price": 399,
+   "live": true,
+   "featured": false,
+   "bg": "#e4b98f",
+   "photo": "/shop-assets/img/leafcoaster.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/leafcoaster.json"
+   },
+   "ways": [
+    {
+     "name": "Two greens",
+     "c": [
+      "#23403a",
+      "#5f8a57"
+     ]
+    },
+    {
+     "name": "Forest & gold",
+     "c": [
+      "#23403a",
+      "#d8a64e"
+     ]
+    },
+    {
+     "name": "Terracotta & blush",
+     "c": [
+      "#b7472a",
+      "#e8b0a4"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Each leaf has raised veins and the splits of a real monstera.",
+   "care": "For cold drinks and mugs that are not too hot. The cuts let drips through.",
+   "view": [
+    -10,
+    46
+   ],
+   "dims": "Each leaf is about 9.5 cm long",
+   "credit": {
+    "title": "Sip & Snack Collection: leaf coaster",
+    "by": "dushyantyadav0303",
+    "url": "https://github.com/dushyantyadav0303/Sip-Snack-Collection",
+    "licence": "MIT licence",
+    "licenceUrl": "https://github.com/dushyantyadav0303/Sip-Snack-Collection/blob/main/LICENSE",
+    "note": "Leaf only, enlarged to fit a glass and recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "soapbridge",
+   "cat": "home",
+   "name": "Bridge soap stand",
+   "line": "A raised grill over a drip tray",
+   "price": 399,
+   "live": true,
+   "featured": false,
+   "bg": "#e2b7a4",
+   "photo": "/shop-assets/img/soapbridge.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/soapbridge.json"
+   },
+   "ways": [
+    {
+     "name": "Teal & ivory",
+     "c": [
+      "#2f7f86",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Ink & sage",
+     "c": [
+      "#232426",
+      "#8f9f80"
+     ]
+    },
+    {
+     "name": "Navy & sky",
+     "c": [
+      "#1f2f4d",
+      "#8fb3d1"
+     ]
+    }
+   ],
+   "mat": "PETG, tougher and splash-proof",
+   "about": "The soap sits high on the ribs and the tray below catches the water.",
+   "care": "Glued at the four legs. Rinse the tray every few days. Not for the dishwasher.",
+   "view": [
+    -30,
+    26
+   ],
+   "dims": "17.1 × 11.1 × 6.3 cm",
+   "credit": {
+    "title": "3D-printable soap holder",
+    "by": "Tarequl Islam",
+    "url": "https://github.com/ta1050/3D-printable-soap-holder",
+    "licence": "MIT licence",
+    "licenceUrl": "https://github.com/ta1050/3D-printable-soap-holder/blob/main/LICENSE",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "miniframes",
+   "cat": "gifts",
+   "name": "Lattice photo magnets, set of 3",
+   "line": "Japanese lattice frames for the fridge",
+   "price": 549,
+   "live": true,
+   "featured": false,
+   "bg": "#b9c4bd",
+   "photo": "/shop-assets/img/miniframes.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/miniframes.json"
+   },
+   "ways": [
+    {
+     "name": "Mixed",
+     "c": [
+      "#1f2f4d",
+      "#d8a64e",
+      "#7a1f35",
+      "#e8b0a4",
+      "#23403a",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Ink & ivory",
+     "c": [
+      "#232426",
+      "#f1ece2",
+      "#232426",
+      "#f1ece2",
+      "#232426",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Ivory & gold",
+     "c": [
+      "#f1ece2",
+      "#d8a64e",
+      "#f1ece2",
+      "#d8a64e",
+      "#f1ece2",
+      "#d8a64e"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Three small frames in three lattice patterns: blossom, hemp leaf and slanting bands. Each holds one mini instant photo.",
+   "care": "For mini instant prints of 86 × 54 mm. Magnets are fitted. Small parts and magnets are dangerous if swallowed: keep away from children. Photos are not included.",
+   "view": [
+    -14,
+    6
+   ],
+   "dims": "6.8 cm wide, 9 to 10.4 cm tall each",
+   "credit": {
+    "title": "Mini frames: kumiko sakura, asanoha and goma",
+    "by": "obartra",
+    "url": "https://obartra.github.io/instax-mini-frames/downloads/",
+    "home": "https://github.com/obartra/instax-mini-frames",
+    "licence": "CC0, public domain",
+    "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "note": ""
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
+  },
+  {
+   "id": "plushcoaster",
+   "cat": "toys",
+   "name": "Roller coaster for plush keychains",
+   "line": "Ten hooks under a track, and a cart that rolls",
+   "price": 2499,
+   "live": true,
+   "featured": false,
+   "bg": "#efb9ad",
+   "photo": "/shop-assets/img/plushcoaster.webp",
+   "model": {
+    "kind": "mesh",
+    "src": "/shop-assets/models/plushcoaster.json"
+   },
+   "ways": [
+    {
+     "name": "Teal & ivory",
+     "c": [
+      "#2f7f86",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Coral & ivory",
+     "c": [
+      "#e4572e",
+      "#f1ece2"
+     ]
+    },
+    {
+     "name": "Violet & blush",
+     "c": [
+      "#5b3f86",
+      "#e8b0a4"
+     ]
+    }
+   ],
+   "mat": "Matte PLA, a plant-based plastic",
+   "about": "Hang your bag charms under the hills. The little cart really rolls along the track to the paw at the end. The pieces click together without glue or screws.",
+   "care": "Arrives in pieces to click together. Small parts, not for children under 3. Plush toys are not included.",
+   "view": [
+    -20,
+    15
+   ],
+   "dims": "62 cm long, 18 cm deep, 40 cm tall",
+   "credit": {
+    "title": "Plush coaster stand",
+    "by": "fwllis",
+    "url": "https://github.com/FELIS11011/plush-coaster-stand",
+    "licence": "MIT licence",
+    "licenceUrl": "https://github.com/FELIS11011/plush-coaster-stand/blob/main/LICENSE",
+    "note": "Recoloured."
+   },
+   "updatedAt": "2026-12-30T00:00:00.000Z",
+   "addedAt": "2026-12-30T00:00:00.000Z"
   }
  ]
 }

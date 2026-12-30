@@ -11,7 +11,7 @@ import { fresh, priceOf } from '../lib/shop/price.ts';
 
 const c = catalog(JSON.parse(readFileSync(new URL('../lib/shop/seed.json', import.meta.url), 'utf8')));
 const person = { name: 'Test Person', phone: '+91 55555 55555', address: '1 Test Street', pin: '110001', message: '' };
-const all = c.items.map((p) => ({ ...fresh(p), id: p.id, qty: 2 }));
+const all = c.items.filter((p) => p.live).map((p) => ({ ...fresh(p), id: p.id, qty: 2 }));
 const goods = (lines) => lines.reduce((n, l) => n + priceOf(c.items.find((p) => p.id === l.id), l) * l.qty, 0);
 const cost = (lines, how) => sums(goods(lines), c.settings, how).total;
 
@@ -29,7 +29,7 @@ test('the database certificate is always checked, whatever the address asks for'
   assert.ok(!p.connectionString.includes('sslmode') && p.connectionString.includes('application_name'));
 });
 
-test('every product we ship can be ordered at the price the cart shows', () => {
+test('every product we sell can be ordered at the price the cart shows', () => {
   for (const l of all) {
     const o = order({ ...person, lines: [l], total: cost([l]) }, c);
     assert.equal(o.total, cost([l]));
