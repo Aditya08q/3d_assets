@@ -209,7 +209,6 @@ export class Stage {
     const d = this.#cam.position.clone().sub(this.#orbit.target);
     return [Math.round(Math.atan2(d.x, d.z) / RAD), Math.round(Math.asin(d.y / d.length()) / RAD)];
   }
-  /** A still of the current view on a backdrop, for a product photo. */
   photo(backdrop: string, w: number, h: number): Promise<Blob | null> {
     const cv = document.createElement('canvas');
     cv.width = w;

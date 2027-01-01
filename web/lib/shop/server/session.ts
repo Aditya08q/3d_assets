@@ -28,7 +28,6 @@ export async function signedIn(): Promise<boolean> {
   const token = (await cookies()).get(COOKIE)?.value;
   return Boolean(c && token && checkToken(token, c.key));
 }
-/** For admin pages: anyone else lands on the sign-in page. */
 export async function requireAdmin(): Promise<void> {
   if (!(await signedIn())) redirect('/admin/login');
 }

@@ -375,7 +375,6 @@ function build(): Hero {
   };
 }
 
-/** The hero scene plus the formation carousel (HUD title, dots, auto-advance). */
 export class HeroCarousel {
   readonly scene: Hero;
   private hi = 0;

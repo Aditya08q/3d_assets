@@ -1,7 +1,7 @@
 // Sends an order or enquiry from the browser. Pressing Send twice, or trying again
 // after a lost connection, never makes two orders: the same details keep the same
 // attempt number, and the server saves each number once.
-export type Sent = { ref: string; /** The customer's own order page. */ track?: string; pay?: string };
+export type Sent = { ref: string; track?: string; pay?: string };
 export class NotSent extends Error {
   field?: string;
 }

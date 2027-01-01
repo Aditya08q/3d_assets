@@ -8,7 +8,6 @@ import { useCart } from './Cart';
 import Colours from './Colours';
 import { useStage } from './useStage';
 
-/** "Type a name. See it made.": live 3D for the products that carry a name. */
 export default function NamePreview({ products }: { products: Product[] }) {
   const cart = useCart();
   const canvas = useRef<HTMLCanvasElement>(null);

@@ -710,5 +710,4 @@ export const RU: readonly (readonly [RegExp, string])[] = [
 /** The "statement" paragraph in Hindi (split into words for the scroll reveal). */
 export const STH = "हम वहाँ हैं जहाँ सॉफ़्टवेयर और शानदार नज़ारे मिलते हैं। जो टीम आपका AI एजेंट ट्रेन करती है, वही आपकी लॉन्च की रात रोशन कर सकती है, एक्सप्रेसवे के ऊपर आपका नाम लगा सकती है और अगली सुबह आपके हाथ में प्रोटोटाइप थमा सकती है।";
 
-/** The three hero headline lines in Hindi. */
 export const H1_HI = ['हम बनाते हैं', 'वो, जिस पर', 'सबकी नज़र जाए।'];

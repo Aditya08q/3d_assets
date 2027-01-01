@@ -13,7 +13,6 @@ export const SORTS = [
 export type Sort = (typeof SORTS)[number][0];
 export type Query = { cat: string; q: string; sort: Sort; page: number };
 
-/** The part of a product a card needs. */
 export type Card = Pick<
   Product,
   'id' | 'cat' | 'name' | 'line' | 'price' | 'bg' | 'photo' | 'photo2' | 'wide' | 'ways' | 'sizes' | 'fields' | 'extra' | 'poses' | 'askPhoto' | 'tag'
@@ -56,7 +55,6 @@ export function search(c: Catalog, { cat, q, sort, page }: Query): Page {
 }
 
 export type CategoryCard = { id: string; name: string; photo: string; from: number; count: number };
-/** Categories that have something to sell, with a cover photo and the lowest price. */
 export function categories(c: Catalog): CategoryCard[] {
   return c.cats.flatMap(({ id, name, cover }) => {
     const l = c.items.filter((p) => p.live && p.cat === id);

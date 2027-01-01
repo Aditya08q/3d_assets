@@ -12,7 +12,6 @@ function LockIcon() {
   );
 }
 
-/** Small lock + "Coming soon" pill. Renders nothing for services that are open. */
 export function SoonTag({ id }: { id: ServiceId }) {
   if (!isComingSoon(id)) return null;
   return (

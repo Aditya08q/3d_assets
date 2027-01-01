@@ -1,4 +1,3 @@
-/** A round swatch: up to four colours as slices. */
 export function pie(colours: readonly string[]): string {
   const u = colours.slice(0, 4);
   if (u.length < 2) return u[0] ?? 'transparent';

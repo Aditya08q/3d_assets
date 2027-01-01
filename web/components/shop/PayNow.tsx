@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 
-/** Opens the payment company's page. */
 export default function PayNow({ token, label }: { token: string; label: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');

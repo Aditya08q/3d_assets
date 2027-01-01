@@ -20,7 +20,6 @@ export function Letters({ text }: { text: string }) {
   );
 }
 
-/** Each word in a <span class="wd">, separated by spaces. */
 export function Words({ text }: { text: string }) {
   return (
     <>

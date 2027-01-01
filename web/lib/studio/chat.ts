@@ -171,7 +171,6 @@ export function initChat(): void {
     if (c === cur) drawInput();
   }
 
-  /** Show an agent's conversation, greeting the visitor the first time. */
   function open(k: BotKey, fresh = false): void {
     const old = chats.get(k);
     if (fresh && old) old.run++;

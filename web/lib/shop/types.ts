@@ -91,6 +91,5 @@ export type Catalog = {
   items: Product[];
 };
 
-/** What a customer chose. */
-export type Choice = { way: number; size: number; qty: number; text: string[]; font?: string; pose?: number; photo?: string; /** The uploaded photo, once it is sent. */ file?: string };
+export type Choice = { way: number; size: number; qty: number; text: string[]; font?: string; pose?: number; photo?: string; file?: string };
 export type CartLine = Choice & { id: string };

@@ -20,7 +20,6 @@ export function sums(items: number, { delivery: d, gift }: Rules, { offer, wrap 
 /** Today in India, as yyyy-mm-dd: coupons end at midnight there, wherever the server is. */
 export const today = (now = new Date()): string => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(now);
 
-/** The coupon a customer typed, if it can be used today. */
 export function findOffer(coupons: Coupon[], typed: string, day = today()): Offer | null {
   const code = typed.trim().toUpperCase();
   const c = coupons.find((x) => x.on && x.code === code && (!x.until || x.until >= day));

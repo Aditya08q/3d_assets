@@ -2,7 +2,6 @@
 import { BentoMapContent } from '@/components/art/Scenes';
 import { seeded } from '@/lib/rng';
 
-/** Ring of twinkling drones on the bento drone tile (fixed seed 41). */
 function BentoDots() {
   const rnd = seeded(41);
   return (
