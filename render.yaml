@@ -1,0 +1,37 @@
+# The TEST site on Render's free plan. Steps: docs/backend.md §8. Not for the real
+# shop: a live site needs a paid host and must never have MARK_TEST_SITE.
+services:
+  - type: web
+    name: mark-test-site
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: web
+    # The free plan has no separate step before a deploy, so the tables are updated here.
+    buildCommand: npm ci --include=dev && npm run build && npm run db:setup
+    # Started without npm, which would use up some of the 512 MB.
+    startCommand: SITE_URL="${SITE_URL:-$RENDER_EXTERNAL_URL}" exec node server.mjs
+    healthCheckPath: /api/health
+    # A new version goes up only when the owner presses "Manual Deploy".
+    autoDeployTrigger: "off"
+    envVars:
+      - key: MARK_TEST_SITE
+        value: "on"
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: UPLOADS_MB
+        value: "300"
+      - key: DATABASE_POOL
+        value: "5"
+      # Visitor's address is third from the end, as reported by Render users. Check after the first deploy.
+      - key: TRUSTED_PROXIES
+        value: "3"
+      - key: ADMIN_SESSION_SECRET
+        generateValue: true
+      # Render asks for these three. Never write their values here.
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_CA_CERT
+        sync: false
+      - key: ADMIN_PASSWORD_HASH
+        sync: false

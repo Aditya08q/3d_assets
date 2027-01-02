@@ -15,12 +15,20 @@ const all = c.items.filter((p) => p.live).map((p) => ({ ...fresh(p), id: p.id, q
 const goods = (lines) => lines.reduce((n, l) => n + priceOf(c.items.find((p) => p.id === l.id), l) * l.qty, 0);
 const cost = (lines, how) => sums(goods(lines), c.settings, how).total;
 
-test('test mode can never run against a database on another computer', () => {
+test('MARK_TEST_MODE can never run against a database on another computer', () => {
   const live = 'postgresql://u:p@db.example.com:6543/postgres';
   for (const NODE_ENV of ['production', 'development']) assert.equal(testModeFor({ NODE_ENV, MARK_TEST_MODE: 'on', DATABASE_URL: live }), false);
   assert.equal(testModeFor({ NODE_ENV: 'production' }), false);
   assert.equal(testModeFor({ NODE_ENV: 'production', MARK_TEST_MODE: 'on' }), true);
   assert.equal(testModeFor({ NODE_ENV: 'development' }), true);
+});
+
+test('a public test site stays in test mode, and live payment keys do nothing there', () => {
+  const site = { NODE_ENV: 'production', MARK_TEST_SITE: 'on', DATABASE_URL: 'postgresql://u:p@db.example.com:6543/postgres', SITE_URL: 'https://test.example.com' };
+  assert.equal(testModeFor(site), true);
+  for (const MARK_TEST_SITE of [undefined, '', 'off', 'true']) assert.equal(testModeFor({ ...site, MARK_TEST_SITE }), false);
+  const live = { RAZORPAY_KEY_ID: 'rzp_live_x', RAZORPAY_KEY_SECRET: 'x', RAZORPAY_WEBHOOK_SECRET: 'x', RAZORPAY_LIVE: 'on' };
+  assert.equal(tillFor({ ...site, ...live }).till, 'dummy');
 });
 
 test('the database certificate is always checked, whatever the address asks for', () => {

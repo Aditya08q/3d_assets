@@ -1,4 +1,4 @@
-import { testMode } from '@/lib/server/mode';
+import { testMode, testSite } from '@/lib/server/mode';
 
 /** Stays on every page while the site runs on stand-ins, so nobody mistakes it for the live site. */
 export default function TestBadge() {
@@ -20,7 +20,7 @@ export default function TestBadge() {
         pointerEvents: 'none',
       }}
     >
-      {'Test mode: nothing is sold or charged'}
+      {testSite() ? 'Test mode: nothing is sold or charged. Please do not enter real details.' : 'Test mode: nothing is sold or charged'}
     </p>
   );
 }

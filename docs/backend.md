@@ -22,7 +22,7 @@ This is **test mode**. A yellow "Test mode" label shows on every page.
 | Photos and 3D files | In the stand-in database | In `DATABASE_URL` (§4) |
 | Delivery charge, days, business details | Samples and "Not added yet", set in `/admin/details` | The same page |
 
-**Why it cannot pass as real:** test mode switches itself off as soon as `DATABASE_URL` points at another computer, whatever `MARK_TEST_MODE` says. `npm start` never turns it on. Orders made in test mode are marked TEST for good, and the database itself refuses a pretend payment on a real order. The stand-in database is a development dependency, so `npm ci --omit=dev` leaves it out.
+**Why it cannot pass as real:** test mode switches itself off as soon as `DATABASE_URL` points at another computer, whatever `MARK_TEST_MODE` says. The one exception is a public test site, which sets `MARK_TEST_SITE=on` (§8). `npm start` never turns it on. Orders made in test mode are marked TEST for good, and the database itself refuses a pretend payment on a real order. The stand-in database is a development dependency, so `npm ci --omit=dev` leaves it out.
 
 One gap to know about: a live site whose database is on the *same* computer would still obey `MARK_TEST_MODE=on`. Never set it there. The label and the TEST marks would still show.
 
@@ -39,6 +39,7 @@ One gap to know about: a live site whose database is on the *same* computer woul
 | `RAZORPAY_KEY_ID`, `RAZORPAY_KEY_SECRET` | For payment | From the Razorpay dashboard. `rzp_test_` keys work only in test mode, `rzp_live_` keys only outside it |
 | `RAZORPAY_WEBHOOK_SECRET` | For live payment | The secret you typed when adding the webhook |
 | `RAZORPAY_LIVE` | For live payment | `on`, set by you after a full purchase with test keys worked |
+| `MARK_TEST_SITE` | Only on the public test site | `on` keeps test mode with a database elsewhere (§8). Never set it on the real shop |
 | `UPLOADS_MB` | Optional | Space for customers' files. Default `600`. Uploads stop there, so orders always fit |
 | `TRUSTED_PROXIES` | If more than one proxy is in front | `2` for Cloudflare plus the host. Default `1`. Wrong values make strangers share one limit |
 | `WEB_CONCURRENCY` | Optional | Web processes, one per processor core. Default `1`; allow 500 MB of memory for each |
@@ -98,6 +99,29 @@ After the shop features of the same day (delivery, uploads, visit counts), 1,000
 
 What limits it: one processor core for pages, then the line. A first visit to the home page needs 132 KB of HTML plus its files, so a CDN in front helps most after that. The numbers leave out internet distance and a remote database.
 
+On Render's free plan (512 MB, a tenth of a processor core), measured on 2027-01-02 on a cloud machine held to those limits, with the database on the same machine:
+
+| Visitors arriving within 5 s | Home page, half / 95 of 100 | Failed |
+|---|---|---|
+| 5 | 2 ms / 0.1 s | 0 |
+| 20 | 0.7 s / 1.9 s | 0 |
+| 50 | 2.6 s / 11.6 s | 0 |
+
+Memory reached 241 MB with visitors and 356 MB with six 20 MB uploads at once. The processor is the limit, not memory. Render's processor, the internet and a remote database will change the times.
+
 ## 7. Checks
 
 `tests/orders.test.mjs`, `tests/orders.server.test.mjs`, `tests/features.server.test.mjs`, `tests/pageCache.test.mjs`. Server tests use the stand-in database; `TEST_DATABASE_URL` runs them on a real local Postgres (its tables are emptied).
+
+## 8. Public test site (Render and Supabase, both free)
+
+`render.yaml` describes it. It runs in test mode: the yellow label is on every page, payment is pretend, customer emails are not sent, and search engines are asked not to list it. Use a database of its own, never the one for the real shop.
+
+1. **Supabase:** create a project in Singapore, or another region in Asia, with a password of letters and numbers only. Under **Connect**, copy the **Session pooler** or **Transaction pooler** address and put the password in it. In the Database settings, under SSL Configuration, download the certificate. On a Mac, copy it as one line, ready to paste: `awk '{printf "%s\\n", $0}' ~/Downloads/prod-ca-2021.crt | pbcopy` (use the file's own name).
+2. **Admin password:** in `web/`, run `npm run admin:password` and keep the `ADMIN_PASSWORD_HASH` line. Render makes the session secret itself.
+3. **Render:** open `https://render.com/deploy?repo=https://github.com/Aditya08q/3d_assets/tree/dev` and fill in the three values it asks for: `DATABASE_URL`, `DATABASE_CA_CERT` (the copied line) and `ADMIN_PASSWORD_HASH` (only the part after `=`).
+4. Open `/api/health` on the new address. It should say `"database":"ok"`.
+
+New versions go up only when the owner presses **Manual Deploy**.
+
+**Limits of the free plans (checked 2027-01-02):** the site sleeps after 15 minutes without visitors, and the next visitor waits about a minute. Render includes 5 GB of traffic a month, and a visit to the home page, the shop and one product is up to about 3 MB. Supabase holds 500 MB, makes no backups and pauses after a week without use.
