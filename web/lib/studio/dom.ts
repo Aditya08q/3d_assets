@@ -2,7 +2,6 @@
 // elements are built with createElement and text goes in through textContent,
 // so user input can never become markup (SECURITY.md §2.4).
 
-/** The element with this id. Throws if the markup is missing it (a broken build). */
 export function byId<T extends Element = HTMLElement>(id: string): T {
   const el = document.getElementById(id);
   if (!el) throw new Error(`#${id} is missing from the page`);
@@ -13,12 +12,10 @@ export function qsa<T extends Element = HTMLElement>(sel: string, root: ParentNo
   return [...root.querySelectorAll<T>(sel)] as T[];
 }
 
-/** The element an event started on, if it is an Element. */
 export function targetEl(e: Event): Element | null {
   return e.target instanceof Element ? e.target : null;
 }
 
-/** closest() from an event target, typed. */
 export function closestFrom<T extends Element = HTMLElement>(e: Event, sel: string): T | null {
   return (targetEl(e)?.closest(sel) as T | null) ?? null;
 }
@@ -47,7 +44,6 @@ export function h<K extends keyof HTMLElementTagNameMap>(tag: K, props?: Props |
   return el;
 }
 
-/** Replace all children of el with the given nodes/text. */
 export function setKids(el: Element, ...kids: Child[]): void {
   el.replaceChildren(...kids.filter((k): k is Node | string | number => k !== null && k !== undefined && k !== false).map((k) => (typeof k === 'number' ? String(k) : k)));
 }

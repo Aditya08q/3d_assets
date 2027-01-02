@@ -22,7 +22,6 @@ export const SITES: readonly Site[] = [
   ['Hinjewadi IT park gate', 'Digital · 30×15 ft', 150000, 0.55, 'Pune'],
 ];
 
-/** Cities with live sites, in first-seen order. */
 export const CITIES: string[] = [...new Set(SITES.map((s) => s[4]))];
 /** Cities whose map label sits to the left of the pin. */
 export const LEFT: Record<string, 1> = { Mumbai: 1, Bengaluru: 1, Jaipur: 1, Ahmedabad: 1 };
@@ -35,7 +34,6 @@ export const FORMATS: readonly (readonly [string, string])[] = [
   ['Bus shelter', 'Street level, high frequency'],
 ];
 
-/** Background/text colour pairs for the "preview your ad" swatches. */
 export const AD_COLOURS: readonly (readonly [string, string])[] = [
   ['#ff4d2e', '#140804'],
   ['#f2ede3', '#0b0b0d'],

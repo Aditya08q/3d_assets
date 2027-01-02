@@ -98,7 +98,6 @@ export async function update(change: (draft: Catalog) => void): Promise<void> {
   });
 }
 
-/** Go back to the version before the last change. False when there is nothing to undo. */
 export async function undo(): Promise<boolean> {
   const h = await inTurn(async (q) => {
     const [, before] = await q<{ id: number }>('select id from mark.catalog order by id desc limit 2');

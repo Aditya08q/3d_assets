@@ -7,7 +7,6 @@ import { seeded } from '@/lib/rng';
 
 type R = { x: number; y: number; w: number; h: number };
 
-/** Hero skyline: back row, front row with gradient, then lit windows. */
 export function SkylineContent() {
   const rnd = seeded(11);
   const back: R[] = [];
@@ -54,7 +53,6 @@ export function SkylineContent() {
   );
 }
 
-/** Crowd silhouette under the drone-show sky. */
 export function CrowdContent() {
   const rnd = seeded(9);
   let d = 'M0 70 ';
@@ -66,7 +64,6 @@ export function CrowdContent() {
   return <path d={d} fill="#050506" />;
 }
 
-/** Billboard street: sun, two rows of buildings with windows, poles, road, traffic. */
 export function StreetContent() {
   const rnd = seeded(21);
   const back: R[] = [];
@@ -130,7 +127,6 @@ export function StreetContent() {
   );
 }
 
-/** AI section: customer → agent → CRM / calendar / WhatsApp, with moving dots. */
 export function FlowContent() {
   const nodes: [number, number, string][] = [
     [60, 130, 'Customer'],
@@ -176,7 +172,6 @@ export function FlowContent() {
 
 const sitesIn = (c: string) => SITES.filter((s) => s[4] === c).length;
 
-/** Billboard map: dotted India, "coming soon" cities and pulsing pins for live cities. */
 export function IndiaMapContent() {
   return (
     <>
@@ -224,7 +219,6 @@ export function IndiaMapContent() {
   );
 }
 
-/** Small India map in the bento grid. */
 export function BentoMapContent() {
   return (
     <>

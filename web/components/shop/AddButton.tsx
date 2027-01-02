@@ -6,7 +6,6 @@ import type { Card } from '@/lib/shop/query';
 import { useCart } from './Cart';
 import Icon from './Icon';
 
-/** Adds a product as it is, or opens it when there is something to personalise first. */
 export default function AddButton({ product: p }: { product: Card }) {
   const router = useRouter();
   const cart = useCart();

@@ -18,7 +18,7 @@ import Icon from './Icon';
 
 const KEY = 'mark-cart';
 const MAX_QTY = 99;
-type Cart = { count: number; /** The site can take orders and files. */ takesOrders: boolean; add: (p: Card, c: Choice) => void; open: () => void };
+type Cart = { count: number; takesOrders: boolean; add: (p: Card, c: Choice) => void; open: () => void };
 const Context = createContext<Cart | null>(null);
 
 export function useCart(): Cart {

@@ -129,7 +129,6 @@ class Sound {
     s.stop(t + d + 0.05);
   }
 
-  /** Hover and click blips on interactive elements. */
   hoverBlip(e: PointerEvent): void {
     const a = closestFrom(e, 'a,button,summary,.pin,.opts label');
     if (!a || (e.relatedTarget instanceof Node && a.contains(e.relatedTarget))) return;

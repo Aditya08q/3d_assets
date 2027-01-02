@@ -15,7 +15,6 @@ function Label({ id, children }: { id: string; children: ReactNode }) {
   );
 }
 
-/** A labelled group of buttons where one is chosen. */
 function Pick({ g, label, cols = 3 }: { g: keyof typeof OPTS; label: string; cols?: number }) {
   const opts: readonly Opt[] = OPTS[g];
   return (

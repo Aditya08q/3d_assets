@@ -215,7 +215,6 @@ def _line_of(text: str, idx: int) -> int:
 
 
 def _scripts(html: str):
-    """Yield (offset, body) for each inline <script> block."""
     for m in re.finditer(r"<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>", html, re.S | re.I):
         yield m.start(1), m.group(1)
 

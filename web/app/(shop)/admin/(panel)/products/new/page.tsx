@@ -2,7 +2,6 @@ import ProductEditor from '@/components/admin/ProductEditor';
 import { requireAdmin } from '@/lib/shop/server/session';
 import { readNewest } from '@/lib/shop/server/store';
 
-/** A blank product, or a copy of one (?from=id). */
 export default async function NewProduct({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   await requireAdmin();
   const { from } = await searchParams;

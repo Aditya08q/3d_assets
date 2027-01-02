@@ -28,7 +28,6 @@ export function priceOf(p: Priced, c: Pick<Choice, 'size' | 'text'>): number {
   return n;
 }
 
-/** The lowest price a customer can pay, for "From ₹…". */
 export function lowest(p: Priced): number {
   const text = (p.fields ?? []).map((f) => f.sample);
   const sizes = p.sizes?.length ? p.sizes.map((_, i) => i) : [0];

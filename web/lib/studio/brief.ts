@@ -11,7 +11,6 @@ let file: File | undefined;
 const ids = new WeakMap<File, string>();
 const fits = (f: File): boolean => f.size <= MODEL_MB * 1024 * 1024;
 
-/** Sets the file that goes with the brief, or takes it off. */
 export function attach(f?: File): void {
   file = f;
   const box = byId('cfile');
@@ -26,7 +25,6 @@ export function attach(f?: File): void {
     off,
   );
 }
-/** The file that Send will upload. */
 export const attached = (): File | undefined => (file && fits(file) ? file : undefined);
 /** What the owner should know about a file that is too big to send. */
 export const tooBig = (): string => (file && !fits(file) ? `\n\nI have a file to send you: ${file.name} (${Math.round(file.size / 1e6)} MB)` : '');

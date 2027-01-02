@@ -169,7 +169,6 @@ export const SHAPES = {
 
 export type ShapeKey = keyof typeof SHAPES;
 
-/** A soft glowing dot, used as the point sprite for every swarm. */
 export function sprite(col: string, s: number): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = c.height = s * 2;

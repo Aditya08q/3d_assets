@@ -21,7 +21,7 @@ export const TIMELINES = ['This month', 'In 1 to 3 months', 'Later this year', '
 export const MAX_LINES = 50;
 export const MAX_QTY = 99;
 
-export type OrderLine = { id: string; name: string; what: string; qty: number; each: number; /** The customer's photo. */ file?: string };
+export type OrderLine = { id: string; name: string; what: string; qty: number; each: number; file?: string };
 type Person = { name: string; email: string; phone: string };
 export type Enquiry = Person & { kind: 'enquiry'; service: string; timeline: string; message: string; files: string[] };
 export type Order = Person & { kind: 'order'; address: string; pin: string; message: string; lines: OrderLine[]; total: number } & {
@@ -34,7 +34,6 @@ export type Order = Person & { kind: 'order'; address: string; pin: string; mess
   files: string[];
 };
 
-/** The prices the customer saw are not the prices any more. */
 export class PriceChanged extends Error {}
 
 type Obj = Record<string, unknown>;

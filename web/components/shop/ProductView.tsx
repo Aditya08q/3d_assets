@@ -14,7 +14,7 @@ import { useStage } from './useStage';
 
 const cm = (mm: number): string => (mm / 10).toFixed(1).replace(/\.0$/, '');
 
-type Props = { product: Product; samplePrices: boolean; delivery: string; /** The score, linking to the reviews. */ rating?: React.ReactNode; /** WhatsApp button. */ ask?: React.ReactNode };
+type Props = { product: Product; samplePrices: boolean; delivery: string; rating?: React.ReactNode; ask?: React.ReactNode };
 
 export default function ProductView({ product: p, samplePrices, delivery, rating, ask }: Props) {
   const cart = useCart();

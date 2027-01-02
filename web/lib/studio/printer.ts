@@ -21,7 +21,6 @@ const LAST = STEPS.length - 1;
 const PAINT = FINISHES.find((f) => f[0] === 'paint') ?? FINISHES[0];
 const clamp = (v: number, lo: number, hi: number): number => Math.max(lo, Math.min(hi, v));
 
-/** One option of a button group is active: mark it for the eye and for screen readers. */
 function pick(group: Element, on: (b: HTMLElement) => boolean): void {
   children(group).forEach((b) => {
     b.classList.toggle('on', on(b));
